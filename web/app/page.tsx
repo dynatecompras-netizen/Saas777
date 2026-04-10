@@ -1,26 +1,45 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { z } from "zod"
+import toast from "react-hot-toast"
+
+const clienteSchema = z.object({
+  nome: z.string().min(1, "Nome é obrigatório"),
+  email: z.string().email("E-mail inválido").optional().or(z.literal("")),
+  telefone: z.string().optional(),
+})
+
+const produtoSchema = z.object({
+  nome: z.string().min(1, "Nome é obrigatório"),
+  preco: z.number().min(0, "Preço deve ser positivo").optional(),
+  descricao: z.string().optional(),
+})
+
+const pedidoSchema = z.object({
+  clienteId: z.string().min(1, "Cliente é obrigatório"),
+  total: z.number().min(0, "Total deve ser positivo").optional(),
+  status: z.string().optional(),
+  observacao: z.string().optional(),
+})
 
 interface Cliente {
   id: number | string
-  nome?: string
-  name?: string
+  nome: string
   email?: string
   telefone?: string
 }
 
 interface Produto {
   id: number | string
-  nome?: string
-  name?: string
+  nome: string
   preco?: number
   descricao?: string
 }
 
 interface Pedido {
   id: number | string
-  cliente?: string
+  clienteId: number | string
   total?: number
   status?: string
   observacao?: string
@@ -33,18 +52,16 @@ function createErrorMessage(error: unknown) {
 }
 
 export default function Home() {
-  const [clientes, setClientes] = useState<Cliente[]>([])
-  const [produtos, setProdutos] = useState<Produto[]>([])
-  const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [selectedCliente, setSelectedCliente] = useState<Cliente | null>(null)
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null)
   const [selectedPedido, setSelectedPedido] = useState<Pedido | null>(null)
   const [clienteForm, setClienteForm] = useState<Partial<Cliente>>({})
   const [produtoForm, setProdutoForm] = useState<Partial<Produto>>({})
   const [pedidoForm, setPedidoForm] = useState<Partial<Pedido>>({})
+  const [savingCliente, setSavingCliente] = useState(false)
+  const [savingProduto, setSavingProduto] = useState(false)
+  const [savingPedido, setSavingPedido] = useState(false)
 
   const fetchTable = async <T extends { id: number | string }>(table: string) => {
     const response = await fetch(`/api/${table}`)
@@ -80,8 +97,6 @@ export default function Home() {
 
   const loadData = async () => {
     setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
 
     try {
       const [cliData, prodData, pedData] = await Promise.all([
@@ -101,7 +116,7 @@ export default function Home() {
       setPedidoForm({})
     } catch (error) {
       console.error("Error loading data:", error)
-      setErrorMessage("Não foi possível carregar os dados. Verifique a conexão com o Supabase.")
+      toast.error("Não foi possível carregar os dados. Verifique a conexão com o Supabase.")
     } finally {
       setLoading(false)
     }
@@ -110,111 +125,97 @@ export default function Home() {
   const handleFormError = (error: unknown) => {
     const message = createErrorMessage(error)
     console.error(message)
-    setErrorMessage(message)
-    setSuccessMessage(null)
+    toast.error(message)
   }
 
   const saveCliente = async () => {
-    setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
+    setSavingCliente(true)
 
     try {
+      const validated = clienteSchema.parse(clienteForm)
       if (selectedCliente && selectedCliente.id) {
-        await updateItem("clientes", selectedCliente.id, {
-          nome: clienteForm.nome,
-          email: clienteForm.email,
-          telefone: clienteForm.telefone
-        })
-        setSuccessMessage("Cliente atualizado com sucesso.")
+        await updateItem("clientes", selectedCliente.id, validated)
+        toast.success("Cliente atualizado com sucesso.")
       } else {
-        await createItem("clientes", {
-          nome: clienteForm.nome,
-          email: clienteForm.email,
-          telefone: clienteForm.telefone
-        })
-        setSuccessMessage("Cliente criado com sucesso.")
+        await createItem("clientes", validated)
+        toast.success("Cliente criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
-      handleFormError(error)
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors.map(e => e.message).join(", "))
+      } else {
+        toast.error("Erro ao salvar cliente.")
+      }
     } finally {
-      setLoading(false)
+      setSavingCliente(false)
     }
   }
 
   const saveProduto = async () => {
-    setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
+    setSavingProduto(true)
 
     try {
+      const validated = produtoSchema.parse({
+        ...produtoForm,
+        preco: produtoForm.preco ? Number(produtoForm.preco) : undefined
+      })
       if (selectedProduto && selectedProduto.id) {
-        await updateItem("produtos", selectedProduto.id, {
-          nome: produtoForm.nome,
-          preco: produtoForm.preco,
-          descricao: produtoForm.descricao
-        })
-        setSuccessMessage("Produto atualizado com sucesso.")
+        await updateItem("produtos", selectedProduto.id, validated)
+        toast.success("Produto atualizado com sucesso.")
       } else {
-        await createItem("produtos", {
-          nome: produtoForm.nome,
-          preco: produtoForm.preco,
-          descricao: produtoForm.descricao
-        })
-        setSuccessMessage("Produto criado com sucesso.")
+        await createItem("produtos", validated)
+        toast.success("Produto criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
-      handleFormError(error)
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors.map(e => e.message).join(", "))
+      } else {
+        toast.error("Erro ao salvar produto.")
+      }
     } finally {
-      setLoading(false)
+      setSavingProduto(false)
     }
   }
 
   const savePedido = async () => {
-    setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
+    setSavingPedido(true)
 
     try {
+      const validated = pedidoSchema.parse({
+        ...pedidoForm,
+        total: pedidoForm.total ? Number(pedidoForm.total) : undefined
+      })
       if (selectedPedido && selectedPedido.id) {
-        await updateItem("pedidos", selectedPedido.id, {
-          cliente: pedidoForm.cliente,
-          total: pedidoForm.total,
-          status: pedidoForm.status,
-          observacao: pedidoForm.observacao
-        })
-        setSuccessMessage("Pedido atualizado com sucesso.")
+        await updateItem("pedidos", selectedPedido.id, validated)
+        toast.success("Pedido atualizado com sucesso.")
       } else {
-        await createItem("pedidos", {
-          cliente: pedidoForm.cliente,
-          total: pedidoForm.total,
-          status: pedidoForm.status,
-          observacao: pedidoForm.observacao
-        })
-        setSuccessMessage("Pedido criado com sucesso.")
+        await createItem("pedidos", validated)
+        toast.success("Pedido criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
-      handleFormError(error)
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors.map(e => e.message).join(", "))
+      } else {
+        toast.error("Erro ao salvar pedido.")
+      }
     } finally {
-      setLoading(false)
+      setSavingPedido(false)
     }
   }
 
   const deleteCliente = async (cliente: Cliente) => {
-    if (!window.confirm(`Remover cliente ${cliente.nome || cliente.name || cliente.id}?`)) return
+    if (!window.confirm(`Remover cliente ${cliente.nome}?`)) return
     setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
 
     try {
       await deleteItem("clientes", cliente.id)
-      setSuccessMessage("Cliente removido com sucesso.")
+      toast.success("Cliente removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -224,14 +225,12 @@ export default function Home() {
   }
 
   const deleteProduto = async (produto: Produto) => {
-    if (!window.confirm(`Remover produto ${produto.nome || produto.name || produto.id}?`)) return
+    if (!window.confirm(`Remover produto ${produto.nome}?`)) return
     setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
 
     try {
       await deleteItem("produtos", produto.id)
-      setSuccessMessage("Produto removido com sucesso.")
+      toast.success("Produto removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -243,12 +242,10 @@ export default function Home() {
   const deletePedido = async (pedido: Pedido) => {
     if (!window.confirm(`Remover pedido #${pedido.id}?`)) return
     setLoading(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
 
     try {
       await deleteItem("pedidos", pedido.id)
-      setSuccessMessage("Pedido removido com sucesso.")
+      toast.success("Pedido removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -260,7 +257,7 @@ export default function Home() {
   const startEditCliente = (cli: Cliente) => {
     setSelectedCliente(cli)
     setClienteForm({
-      nome: cli.nome ?? cli.name,
+      nome: cli.nome,
       email: cli.email,
       telefone: cli.telefone
     })
@@ -269,7 +266,7 @@ export default function Home() {
   const startEditProduto = (prod: Produto) => {
     setSelectedProduto(prod)
     setProdutoForm({
-      nome: prod.nome ?? prod.name,
+      nome: prod.nome,
       preco: prod.preco,
       descricao: prod.descricao
     })
@@ -278,7 +275,7 @@ export default function Home() {
   const startEditPedido = (pedido: Pedido) => {
     setSelectedPedido(pedido)
     setPedidoForm({
-      cliente: pedido.cliente,
+      clienteId: pedido.clienteId,
       total: pedido.total,
       status: pedido.status,
       observacao: pedido.observacao
@@ -292,8 +289,6 @@ export default function Home() {
     setClienteForm({})
     setProdutoForm({})
     setPedidoForm({})
-    setErrorMessage(null)
-    setSuccessMessage(null)
   }
 
   useEffect(() => {
@@ -322,18 +317,6 @@ export default function Home() {
         </button>
       </div>
 
-      {errorMessage ? (
-        <div className="mb-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-red-700">
-          {errorMessage}
-        </div>
-      ) : null}
-
-      {successMessage ? (
-        <div className="mb-4 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-700">
-          {successMessage}
-        </div>
-      ) : null}
-
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="grid gap-4">
           <section className="rounded border border-slate-200 bg-white p-4 shadow-sm">
@@ -345,7 +328,7 @@ export default function Home() {
               {clientes.map((cli) => (
                 <li key={`${cli.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="font-medium">{cli.nome || cli.name || "Cliente sem nome"}</p>
+                    <p className="font-medium">{cli.nome || "Cliente sem nome"}</p>
                     <p className="text-sm text-slate-600">{cli.email || "E-mail não informado"}</p>
                   </div>
                   <div className="flex gap-2">
@@ -378,7 +361,7 @@ export default function Home() {
               {produtos.map((prod) => (
                 <li key={`${prod.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="font-medium">{prod.nome || prod.name || "Produto sem nome"}</p>
+                    <p className="font-medium">{prod.nome || "Produto sem nome"}</p>
                     <p className="text-sm text-slate-600">{prod.preco != null ? `R$ ${prod.preco}` : "Preço não informado"}</p>
                   </div>
                   <div className="flex gap-2">
@@ -408,11 +391,13 @@ export default function Home() {
               <span className="text-sm text-slate-500">{pedidos.length} registrados</span>
             </div>
             <ul className="mt-4 space-y-3">
-              {pedidos.map((ped) => (
+              {pedidos.map((ped) => {
+                const cliente = clientes.find(c => c.id === ped.clienteId)
+                return (
                 <li key={`${ped.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-medium">Pedido #{ped.id}</p>
-                    <p className="text-sm text-slate-600">{ped.cliente || "Cliente não informado"}</p>
+                    <p className="text-sm text-slate-600">{cliente ? cliente.nome : "Cliente não informado"}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -465,10 +450,10 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={saveCliente}
-                      disabled={loading}
+                      disabled={savingCliente}
                       className="rounded bg-sky-500 px-4 py-2 text-white hover:bg-sky-600 disabled:opacity-50"
                     >
-                      {selectedCliente ? "Atualizar Cliente" : "Criar Cliente"}
+                      {savingCliente ? "Salvando..." : selectedCliente ? "Atualizar Cliente" : "Criar Cliente"}
                     </button>
                     <button
                       type="button"
@@ -511,10 +496,10 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={saveProduto}
-                      disabled={loading}
+                      disabled={savingProduto}
                       className="rounded bg-emerald-500 px-4 py-2 text-white hover:bg-emerald-600 disabled:opacity-50"
                     >
-                      {selectedProduto ? "Atualizar Produto" : "Criar Produto"}
+                      {savingProduto ? "Salvando..." : selectedProduto ? "Atualizar Produto" : "Criar Produto"}
                     </button>
                     <button
                       type="button"
@@ -533,14 +518,19 @@ export default function Home() {
               <div>
                 <h3 className="text-lg font-medium mb-2">Pedido</h3>
                 <div className="space-y-3">
-                  <input
-                    value={pedidoForm.cliente ?? ""}
-                    onChange={(event) => setPedidoForm({ ...pedidoForm, cliente: event.target.value })}
-                    placeholder="Cliente"
+                  <select
+                    value={pedidoForm.clienteId ?? ""}
+                    onChange={(event) => setPedidoForm({ ...pedidoForm, clienteId: event.target.value })}
                     className="w-full rounded border border-slate-300 px-3 py-2"
-                  />
+                  >
+                    <option value="">Selecione um cliente</option>
+                    {clientes.map(cli => (
+                      <option key={cli.id} value={cli.id}>{cli.nome}</option>
+                    ))}
+                  </select>
                   <input
                     type="number"
+                    step="0.01"
                     value={pedidoForm.total ?? ""}
                     onChange={(event) => setPedidoForm({ ...pedidoForm, total: event.target.value ? Number(event.target.value) : undefined })}
                     placeholder="Total"
@@ -563,10 +553,10 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={savePedido}
-                      disabled={loading}
+                      disabled={savingPedido}
                       className="rounded bg-violet-500 px-4 py-2 text-white hover:bg-violet-600 disabled:opacity-50"
                     >
-                      {selectedPedido ? "Atualizar Pedido" : "Criar Pedido"}
+                      {savingPedido ? "Salvando..." : selectedPedido ? "Atualizar Pedido" : "Criar Pedido"}
                     </button>
                     <button
                       type="button"
