@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { z } from "zod"
-import toast from "react-hot-toast"
+// import toast from "react-hot-toast"
 
 const clienteSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório"),
   email: z.string().email("E-mail inválido").optional().or(z.literal("")),
   telefone: z.string().optional(),
+  foto: z.string().optional(),
 })
 
 const produtoSchema = z.object({
@@ -28,6 +29,7 @@ interface Cliente {
   nome: string
   email?: string
   telefone?: string
+  foto?: string
 }
 
 interface Produto {
@@ -52,6 +54,9 @@ function createErrorMessage(error: unknown) {
 }
 
 export default function Home() {
+  const [clientes, setClientes] = useState<Cliente[]>([])
+  const [produtos, setProdutos] = useState<Produto[]>([])
+  const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedCliente, setSelectedCliente] = useState<Cliente | null>(null)
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null)
@@ -62,6 +67,7 @@ export default function Home() {
   const [savingCliente, setSavingCliente] = useState(false)
   const [savingProduto, setSavingProduto] = useState(false)
   const [savingPedido, setSavingPedido] = useState(false)
+  const [clienteFotoFile, setClienteFotoFile] = useState<File | null>(null)
 
   const fetchTable = async <T extends { id: number | string }>(table: string) => {
     const response = await fetch(`/api/${table}`)
@@ -116,7 +122,7 @@ export default function Home() {
       setPedidoForm({})
     } catch (error) {
       console.error("Error loading data:", error)
-      toast.error("Não foi possível carregar os dados. Verifique a conexão com o Supabase.")
+      console.error("Não foi possível carregar os dados. Verifique a conexão com o Supabase.")
     } finally {
       setLoading(false)
     }
@@ -125,28 +131,39 @@ export default function Home() {
   const handleFormError = (error: unknown) => {
     const message = createErrorMessage(error)
     console.error(message)
-    toast.error(message)
+    console.error(message)
   }
 
   const saveCliente = async () => {
     setSavingCliente(true)
 
     try {
-      const validated = clienteSchema.parse(clienteForm)
+      let fotoUrl = clienteForm.foto
+      if (clienteFotoFile) {
+        const fileName = `${Date.now()}-${clienteFotoFile.name}`
+        const { data, error } = await supabase.storage.from('fotos').upload(fileName, clienteFotoFile)
+        if (error) throw error
+        fotoUrl = supabase.storage.from('fotos').getPublicUrl(fileName).data.publicUrl
+      }
+
+      const validated = clienteSchema.parse({
+        ...clienteForm,
+        foto: fotoUrl,
+      })
       if (selectedCliente && selectedCliente.id) {
         await updateItem("clientes", selectedCliente.id, validated)
-        toast.success("Cliente atualizado com sucesso.")
+        console.log("Cliente atualizado com sucesso.")
       } else {
         await createItem("clientes", validated)
-        toast.success("Cliente criado com sucesso.")
+        console.log("Cliente criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
       if (error instanceof z.ZodError) {
-        toast.error(error.errors.map(e => e.message).join(", "))
+        console.error(error.issues.map((e: z.ZodIssue) => e.message).join(", "))
       } else {
-        toast.error("Erro ao salvar cliente.")
+        console.error("Erro ao salvar cliente.")
       }
     } finally {
       setSavingCliente(false)
@@ -163,18 +180,18 @@ export default function Home() {
       })
       if (selectedProduto && selectedProduto.id) {
         await updateItem("produtos", selectedProduto.id, validated)
-        toast.success("Produto atualizado com sucesso.")
+        console.log("Produto atualizado com sucesso.")
       } else {
         await createItem("produtos", validated)
-        toast.success("Produto criado com sucesso.")
+        console.log("Produto criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
       if (error instanceof z.ZodError) {
-        toast.error(error.errors.map(e => e.message).join(", "))
+        console.error(error.issues.map((e: z.ZodIssue) => e.message).join(", "))
       } else {
-        toast.error("Erro ao salvar produto.")
+        console.error("Erro ao salvar produto.")
       }
     } finally {
       setSavingProduto(false)
@@ -191,18 +208,18 @@ export default function Home() {
       })
       if (selectedPedido && selectedPedido.id) {
         await updateItem("pedidos", selectedPedido.id, validated)
-        toast.success("Pedido atualizado com sucesso.")
+        console.log("Pedido atualizado com sucesso.")
       } else {
         await createItem("pedidos", validated)
-        toast.success("Pedido criado com sucesso.")
+        console.log("Pedido criado com sucesso.")
       }
 
       await loadData()
     } catch (error) {
       if (error instanceof z.ZodError) {
-        toast.error(error.errors.map(e => e.message).join(", "))
+        console.error(error.issues.map((e: z.ZodIssue) => e.message).join(", "))
       } else {
-        toast.error("Erro ao salvar pedido.")
+        console.error("Erro ao salvar pedido.")
       }
     } finally {
       setSavingPedido(false)
@@ -215,7 +232,7 @@ export default function Home() {
 
     try {
       await deleteItem("clientes", cliente.id)
-      toast.success("Cliente removido com sucesso.")
+      console.log("Cliente removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -230,7 +247,7 @@ export default function Home() {
 
     try {
       await deleteItem("produtos", produto.id)
-      toast.success("Produto removido com sucesso.")
+      console.log("Produto removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -245,7 +262,7 @@ export default function Home() {
 
     try {
       await deleteItem("pedidos", pedido.id)
-      toast.success("Pedido removido com sucesso.")
+      console.log("Pedido removido com sucesso.")
       await loadData()
     } catch (error) {
       handleFormError(error)
@@ -259,8 +276,10 @@ export default function Home() {
     setClienteForm({
       nome: cli.nome,
       email: cli.email,
-      telefone: cli.telefone
+      telefone: cli.telefone,
+      foto: cli.foto,
     })
+    setClienteFotoFile(null)
   }
 
   const startEditProduto = (prod: Produto) => {
@@ -289,6 +308,7 @@ export default function Home() {
     setClienteForm({})
     setProdutoForm({})
     setPedidoForm({})
+    setClienteFotoFile(null)
   }
 
   useEffect(() => {
@@ -325,7 +345,7 @@ export default function Home() {
               <span className="text-sm text-slate-500">{clientes.length} registrados</span>
             </div>
             <ul className="mt-4 space-y-3">
-              {clientes.map((cli) => (
+              {clientes.map((cli: Cliente) => (
                 <li key={`${cli.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-medium">{cli.nome || "Cliente sem nome"}</p>
@@ -358,7 +378,7 @@ export default function Home() {
               <span className="text-sm text-slate-500">{produtos.length} registrados</span>
             </div>
             <ul className="mt-4 space-y-3">
-              {produtos.map((prod) => (
+              {produtos.map((prod: Produto) => (
                 <li key={`${prod.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-medium">{prod.nome || "Produto sem nome"}</p>
@@ -391,13 +411,11 @@ export default function Home() {
               <span className="text-sm text-slate-500">{pedidos.length} registrados</span>
             </div>
             <ul className="mt-4 space-y-3">
-              {pedidos.map((ped) => {
-                const cliente = clientes.find(c => c.id === ped.clienteId)
-                return (
+              {pedidos.map((ped: Pedido) => (
                 <li key={`${ped.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-medium">Pedido #{ped.id}</p>
-                    <p className="text-sm text-slate-600">{cliente ? cliente.nome : "Cliente não informado"}</p>
+                    <p className="text-sm text-slate-600">{clientes.find((c: Cliente) => c.id === ped.clienteId)?.nome || "Cliente não informado"}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -524,7 +542,7 @@ export default function Home() {
                     className="w-full rounded border border-slate-300 px-3 py-2"
                   >
                     <option value="">Selecione um cliente</option>
-                    {clientes.map(cli => (
+                    {clientes.map((cli: Cliente) => (
                       <option key={cli.id} value={cli.id}>{cli.nome}</option>
                     ))}
                   </select>

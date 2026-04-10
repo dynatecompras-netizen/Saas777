@@ -32,6 +32,7 @@ Um sistema completo para gestão de clientes, produtos e pedidos, construído co
    npm install
    cd web
    npm install
+   npm install zod react-hot-toast
    ```
 
 3. Configure as variáveis de ambiente:
@@ -90,7 +91,7 @@ Um sistema completo para gestão de clientes, produtos e pedidos, construído co
 - Validação de formulários com Zod
 - Estados de carregamento individuais
 - Relacionamento Pedido-Cliente via dropdown
-- Notificações com toast
+- Notificações com react-hot-toast (descomentadas após instalar pacotes)
 - Metadados otimizados
 - Linguagem em português
 - Scripts no package.json raiz
