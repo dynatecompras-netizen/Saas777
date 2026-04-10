@@ -46,9 +46,10 @@ Um sistema completo para gestão de clientes, produtos e pedidos, construído co
 4. Configure o banco de dados no Supabase:
    - Crie as tabelas: `clientes`, `produtos`, `pedidos`
    - Estrutura sugerida:
-     - `clientes`: id (uuid), nome (text), email (text), telefone (text)
+     - `clientes`: id (uuid), nome (text), email (text), telefone (text), foto (text, nullable)
      - `produtos`: id (uuid), nome (text), preco (numeric), descricao (text)
      - `pedidos`: id (uuid), cliente_id (uuid, fk), total (numeric), status (text), observacao (text)
+   - Crie um bucket de storage chamado 'fotos' para armazenar as fotos de perfil.
 
 5. Execute o projeto:
    ```bash

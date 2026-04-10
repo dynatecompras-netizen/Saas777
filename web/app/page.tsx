@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { z } from "zod"
+import { supabase } from "@/lib/supabase"
 // import toast from "react-hot-toast"
 
 const clienteSchema = z.object({
@@ -347,9 +348,14 @@ export default function Home() {
             <ul className="mt-4 space-y-3">
               {clientes.map((cli: Cliente) => (
                 <li key={`${cli.id}`} className="flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-medium">{cli.nome || "Cliente sem nome"}</p>
-                    <p className="text-sm text-slate-600">{cli.email || "E-mail não informado"}</p>
+                  <div className="flex items-center gap-3">
+                    {cli.foto && (
+                      <img src={cli.foto} alt="Foto de perfil" className="w-12 h-12 object-cover rounded-full" />
+                    )}
+                    <div>
+                      <p className="font-medium">{cli.nome || "Cliente sem nome"}</p>
+                      <p className="text-sm text-slate-600">{cli.email || "E-mail não informado"}</p>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -464,6 +470,15 @@ export default function Home() {
                     placeholder="Telefone"
                     className="w-full rounded border border-slate-300 px-3 py-2"
                   />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => setClienteFotoFile(event.target.files?.[0] || null)}
+                    className="w-full rounded border border-slate-300 px-3 py-2"
+                  />
+                  {clienteForm.foto && (
+                    <img src={clienteForm.foto} alt="Foto de perfil" className="w-20 h-20 object-cover rounded" />
+                  )}
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -478,6 +493,7 @@ export default function Home() {
                       onClick={() => {
                         setSelectedCliente(null)
                         setClienteForm({})
+                        setClienteFotoFile(null)
                       }}
                       className="rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
                     >
