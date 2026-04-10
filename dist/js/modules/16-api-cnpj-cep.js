@@ -96,7 +96,7 @@ function buscarCnpj(){
 
 function _cnpjFallbackDemo(cnpj, msg){
   var demo = {
-    '08714980000104':{razao_social:'DYNATEC MATERIAIS ELETRICOS LTDA',nome_fantasia:'DYNATEC',
+    '08714980000104':{razao_social:'HENRIQUE GERENCIAMENTO EMPRESARIAL',nome_fantasia:'HENRIQUE',
       cep:'07010020',descricao_tipo_de_logradouro:'Avenida',logradouro:'Av. Tiradentes',
       numero:'100',bairro:'Centro',municipio:'GUARULHOS',uf:'SP',
       codigo_municipio_ibge:'3518800',opcao_pelo_simples:true,

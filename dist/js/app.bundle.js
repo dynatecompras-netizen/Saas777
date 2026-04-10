@@ -191,7 +191,7 @@ function toggleDarkMode(){
     body.classList.remove('mode-dark','mode-light');
     body.classList.add(isDark?'mode-light':'mode-dark');
     var mode=isDark?'light':'dark';
-    if(LS_OK) try{ localStorage.setItem('dynatec_mode',mode); }catch(_){ }
+    if(LS_OK) try{ localStorage.setItem('henrique_mode',mode); }catch(_){ }
     var btn=document.getElementById('theme-toggle-btn');
     var circle=document.getElementById('theme-toggle-circle');
     if(btn){
@@ -204,7 +204,7 @@ function setAccent(color){
   try{
     if(!color)return;
     document.body.setAttribute('data-accent',color);
-    if(LS_OK) try{ localStorage.setItem('dynatec_accent',color); }catch(_){ }
+    if(LS_OK) try{ localStorage.setItem('henrique_accent',color); }catch(_){ }
     if(document.body.classList.contains('mode-dark')){
       var b=document.getElementById('theme-toggle-btn');
       if(b) b.classList.add('dark');
@@ -218,8 +218,8 @@ function initTheme(){
     var savedMode='light';
     var savedAccent='blue';
     if(LS_OK){
-      savedMode=localStorage.getItem('dynatec_mode')||'light';
-      savedAccent=localStorage.getItem('dynatec_accent')||'blue';
+      savedMode=localStorage.getItem('henrique_mode')||'light';
+      savedAccent=localStorage.getItem('henrique_accent')||'blue';
     }
     document.body.classList.remove('mode-light','mode-dark');
     document.body.classList.add('mode-'+savedMode);
@@ -1023,7 +1023,7 @@ function imprEtq(){
     destEnd=(c.log2||c.log)+(c.num2?', '+c.num2:c.num?', '+c.num:'');
     destEnd2=(c.bairro2||c.bairro)+' — '+(c.cidade2||c.cidade)+'/'+(c.estado2||c.estado)+(c.cep2?' — CEP: '+c.cep2:c.cep?' — CEP: '+c.cep:'');
   }else{destEnd='Endereço não cadastrado';destEnd2='';}
-  var txt='┌────────────────────────────────────────────┐\n│  ◼ DESTINATÁRIO\n│  '+destNome+'\n│  '+destEnd+'\n│  '+destEnd2+'\n├────────────────────────────────────────────┤\n│  ◻ REMETENTE\n│  DYNATEC MATERIAIS ELÉTRICOS LTDA\n│  Guarulhos/SP — 08.714.980/0001-04\n│  Pedido Nº '+document.getElementById('pnl').textContent+'\n└────────────────────────────────────────────┘';
+  var txt='┌────────────────────────────────────────────┐\n│  ◼ DESTINATÁRIO\n│  '+destNome+'\n│  '+destEnd+'\n│  '+destEnd2+'\n├────────────────────────────────────────────┤\n│  ◻ REMETENTE\n│  HENRIQUE GERENCIAMENTO EMPRESARIAL\n│  São Paulo — SP — CNPJ: 54.746.625/0001-26\n│  Pedido Nº '+document.getElementById('pnl').textContent+'\n└────────────────────────────────────────────┘';
   shPrint('Etiqueta de Envio — Correios',txt);
 }
 function imprDecl(){
@@ -1982,8 +1982,8 @@ function renderImpressao(num, tipo){
     // Cabeçalho
     + '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">'
     +   '<div>'
-    +     '<div style="font-size:16px;font-weight:700;letter-spacing:-0.5px">DYNATEC MATERIAIS ELÉTRICOS LTDA</div>'
-    +     '<div style="font-size:10px;color:#555">CNPJ: 08.714.980/0001-04 &nbsp;|&nbsp; Guarulhos — SP</div>'
+    +     '<div style="font-size:16px;font-weight:700;letter-spacing:-0.5px">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
+    +     '<div style="font-size:10px;color:#555">CNPJ: 54.746.625/0001-26 &nbsp;|&nbsp; São Paulo — SP</div>'
     +   '</div>'
     +   '<div style="text-align:right">'
     +     '<div style="font-size:20px;font-weight:700;color:#0D6EFD">Pedido Nº ' + num + '</div>'
@@ -2050,9 +2050,9 @@ function renderImpressao(num, tipo){
     // Rodapé
     HTML += '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #ddd;padding-top:12px">'
       + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do cliente</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Data: ___/___/______</div></div>'
-      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Dynatec Materiais Elétricos Ltda</div></div>'
+      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Henrique Gerenciamento Empresarial</div></div>'
       + '</div>'
-      + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Dynatec V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
+      + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Henrique V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
       + '</div>';
 
   } else if(tipo==='etq'){
@@ -2073,15 +2073,15 @@ function renderImpressao(num, tipo){
       + '<div style="font-size:11px">'+( end2||'' )+'</div>'
       + '<div style="margin:10px 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;text-align:center;font-size:10px;font-weight:700">PEDIDO Nº '+num+'</div>'
       + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px">REMETENTE</div>'
-      + '<div style="font-size:12px;font-weight:700">DYNATEC MATERIAIS ELÉTRICOS LTDA</div>'
-      + '<div style="font-size:10px">Guarulhos — SP &nbsp;|&nbsp; CNPJ: 08.714.980/0001-04</div>'
+      + '<div style="font-size:12px;font-weight:700">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
+      + '<div style="font-size:10px">São Paulo — SP &nbsp;|&nbsp; CNPJ: 54.746.625/0001-26</div>'
       + '</div>';
 
   } else if(tipo==='decl'){
     HTML = '<div style="max-width:600px;margin:0 auto;font-family:Arial,sans-serif;font-size:11px">'
       + '<div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:8px">DECLARAÇÃO DE CONTEÚDO</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
-      +   '<div><strong>Remetente:</strong> DYNATEC MATERIAIS ELÉTRICOS LTDA<br>CNPJ: 08.714.980/0001-04 — Guarulhos/SP</div>'
+      +   '<div><strong>Remetente:</strong> HENRIQUE GERENCIAMENTO EMPRESARIAL<br>CNPJ: 54.746.625/0001-26 — São Paulo/SP</div>'
       +   '<div><strong>Destinatário:</strong> '+cliNome+'<br>'+(endCli?endCli.replace(/\n/g,'<br>'):'Endereço não cadastrado')+'</div>'
       + '</div>'
       + '<div style="margin-bottom:8px"><strong>Pedido Nº:</strong> '+num+' &nbsp;|&nbsp; <strong>Data:</strong> '+data+'</div>'
@@ -2123,7 +2123,7 @@ function renderImpressao(num, tipo){
     }
     HTML += '</div>'
       + '<div style="margin-top:14px">Assinatura: ____________________________</div>'
-      + '<div style="margin-top:6px;font-size:9px;color:#888;text-align:center">Dynatec V2.777 SGE</div>'
+      + '<div style="margin-top:6px;font-size:9px;color:#888;text-align:center">Henrique V2.777 SGE</div>'
       + '</div>';
   }
 
@@ -2302,7 +2302,7 @@ function exportarDB(){
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url;
-    a.download='dynatec_backup_'+hojeStr().replace(/\//g,'-')+'.json';
+    a.download='henrique_backup_'+hojeStr().replace(/\//g,'-')+'.json';
     a.click();
     URL.revokeObjectURL(url);
     logH('Backup','Dados exportados em JSON');
@@ -2627,9 +2627,9 @@ function buscarCnpj(){
 
 function _cnpjFallbackDemo(cnpj, msg){
   var demo = {
-    '08714980000104':{razao_social:'DYNATEC MATERIAIS ELETRICOS LTDA',nome_fantasia:'DYNATEC',
-      cep:'07010020',descricao_tipo_de_logradouro:'Avenida',logradouro:'Av. Tiradentes',
-      numero:'100',bairro:'Centro',municipio:'GUARULHOS',uf:'SP',
+    '54746625000126':{razao_social:'HENRIQUE GERENCIAMENTO EMPRESARIAL',nome_fantasia:'HENRIQUE',
+      cep:'01001000',descricao_tipo_de_logradouro:'Rua',logradouro:'Av. Paulista',
+      numero:'1000',bairro:'Bela Vista',municipio:'SÃO PAULO',uf:'SP',
       codigo_municipio_ibge:'3518800',opcao_pelo_simples:true,
       cnae_fiscal_descricao:'Comércio varejista de materiais elétricos'},
     '33000167000101':{razao_social:'GLOBO COMUNICACOES E PARTICIPACOES S.A.',nome_fantasia:'GLOBO',

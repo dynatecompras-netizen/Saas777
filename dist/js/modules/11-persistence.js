@@ -90,7 +90,7 @@ function exportarDB(){
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url;
-    a.download='dynatec_backup_'+hojeStr().replace(/\//g,'-')+'.json';
+    a.download='henrique_backup_'+hojeStr().replace(/\//g,'-')+'.json';
     a.click();
     URL.revokeObjectURL(url);
     logH('Backup','Dados exportados em JSON');

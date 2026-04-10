@@ -13,7 +13,7 @@ function toggleDarkMode(){
     body.classList.remove('mode-dark','mode-light');
     body.classList.add(isDark?'mode-light':'mode-dark');
     var mode=isDark?'light':'dark';
-    if(LS_OK) try{ localStorage.setItem('dynatec_mode',mode); }catch(_){ }
+    if(LS_OK) try{ localStorage.setItem('henrique_mode',mode); }catch(_){ }
     var btn=document.getElementById('theme-toggle-btn');
     var circle=document.getElementById('theme-toggle-circle');
     if(btn){
@@ -26,7 +26,7 @@ function setAccent(color){
   try{
     if(!color)return;
     document.body.setAttribute('data-accent',color);
-    if(LS_OK) try{ localStorage.setItem('dynatec_accent',color); }catch(_){ }
+    if(LS_OK) try{ localStorage.setItem('henrique_accent',color); }catch(_){ }
     if(document.body.classList.contains('mode-dark')){
       var b=document.getElementById('theme-toggle-btn');
       if(b) b.classList.add('dark');
@@ -40,8 +40,8 @@ function initTheme(){
     var savedMode='light';
     var savedAccent='blue';
     if(LS_OK){
-      savedMode=localStorage.getItem('dynatec_mode')||'light';
-      savedAccent=localStorage.getItem('dynatec_accent')||'blue';
+      savedMode=localStorage.getItem('henrique_mode')||'light';
+      savedAccent=localStorage.getItem('henrique_accent')||'blue';
     }
     document.body.classList.remove('mode-light','mode-dark');
     document.body.classList.add('mode-'+savedMode);

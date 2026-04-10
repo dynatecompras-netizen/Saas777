@@ -720,7 +720,7 @@ function novoProduto(){
 
 // ===== NCM AUTOCOMPLETE =====
 var NCM_DB={
-  '80654245':{grupo:'Cartuchos',marca:'Dynatec'},
+  '80654245':{grupo:'Cartuchos',marca:'Henrique'},
   '84433210':{grupo:'Impressoras',marca:''},
   '85168090':{grupo:'Resistencias',marca:''},
   '72202090':{grupo:'Acos Inox',marca:''},
@@ -1307,8 +1307,8 @@ function renderImpressao(num, tipo){
     // Cabeçalho
     + '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">'
     +   '<div>'
-    +     '<div style="font-size:16px;font-weight:700;letter-spacing:-0.5px">DYNATEC MATERIAIS ELÉTRICOS LTDA</div>'
-    +     '<div style="font-size:10px;color:#555">CNPJ: 08.714.980/0001-04 &nbsp;|&nbsp; Guarulhos — SP</div>'
+    +     '<div style="font-size:16px;font-weight:700;letter-spacing:-0.5px">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
+    +     '<div style="font-size:10px;color:#555">CNPJ: 54.746.625/0001-26 &nbsp;|&nbsp; São Paulo — SP</div>'
     +   '</div>'
     +   '<div style="text-align:right">'
     +     '<div style="font-size:20px;font-weight:700;color:#0D6EFD">Pedido Nº ' + num + '</div>'
@@ -1375,7 +1375,7 @@ function renderImpressao(num, tipo){
     // Rodapé
     HTML += '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #ddd;padding-top:12px">'
       + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do cliente</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Data: ___/___/______</div></div>'
-      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Dynatec Materiais Elétricos Ltda</div></div>'
+      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Henrique Gerenciamento Empresarial</div></div>'
       + '</div>'
       + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Henrique V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
       + '</div>';
@@ -1398,8 +1398,8 @@ function renderImpressao(num, tipo){
       + '<div style="font-size:11px">'+( end2||'' )+'</div>'
       + '<div style="margin:10px 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;text-align:center;font-size:10px;font-weight:700">PEDIDO Nº '+num+'</div>'
       + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px">REMETENTE</div>'
-      + '<div style="font-size:12px;font-weight:700">DYNATEC MATERIAIS ELÉTRICOS LTDA</div>'
-      + '<div style="font-size:10px">Guarulhos — SP &nbsp;|&nbsp; CNPJ: 08.714.980/0001-04</div>'
+      + '<div style="font-size:12px;font-weight:700">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
+      + '<div style="font-size:10px">São Paulo — SP &nbsp;|&nbsp; CNPJ: 54.746.625/0001-26</div>'
       + '</div>';
 
   } else if(tipo==='decl'){
