@@ -2,11 +2,11 @@
 // ═══════════════════════════════════════════════════════════════════
 // CONFIGURAÇÃO
 // ═══════════════════════════════════════════════════════════════════
-var STORAGE_KEY='dynatec_sge_v1';
+var STORAGE_KEY='henrique_sge_v1';
 var LS_OK=false;
 (function(){
   try{
-    var k='__dynatec_ls_test__';
+    var k='__henrique_ls_test__';
     localStorage.setItem(k,'1');
     localStorage.removeItem(k);
     LS_OK=true;
@@ -17,11 +17,11 @@ var LS_OK=false;
 // TRATAMENTO GLOBAL DE ERROS (não interrompe o app)
 // ═══════════════════════════════════════════════════════════════════
 window.onerror=function(msg,src,line,col,err){
-  try{ console.warn('[Dynatec]',msg,src+':'+line,err||''); }catch(_){ }
+  try{ console.warn('[Henrique]',msg,src+':'+line,err||''); }catch(_){ }
   return true;
 };
 window.addEventListener('unhandledrejection',function(ev){
-  try{ console.warn('[Dynatec] Promise rejeitada:',ev.reason); }catch(_){ }
+  try{ console.warn('[Henrique] Promise rejeitada:',ev.reason); }catch(_){ }
 });
 
 // ═══════════════════════════════════════════════════════════════════
@@ -986,7 +986,7 @@ function buscarPed(){
 // ===== IMPRESSÃO =====
 function mkHdr(tipo){
   var n=document.getElementById('pnl').textContent,c=document.getElementById('pcl').textContent;
-  return 'DYNATEC MATERIAIS ELÉTRICOS LTDA\n08.714.980/0001-04 — Dynatec V2.777\n'+'═'.repeat(52)+'\n'+tipo+'\n'+'═'.repeat(52)+'\nNº: '+n+' | Data: 13/03/2026 | Responsável: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'─'.repeat(52)+'\n\n';
+  return 'HENRIQUE GERENCIAMENTO EMPRESARIAL\n54.746.625/0001-26 — Henrique V2.777\n'+'═'.repeat(52)+'\n'+tipo+'\n'+'═'.repeat(52)+'\nNº: '+n+' | Data: 13/03/2026 | Responsável: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'─'.repeat(52)+'\n\n';
 }
 function imprP(m){
   if(!pI.length){alert('Adicione ao menos um item ao pedido.');return;}

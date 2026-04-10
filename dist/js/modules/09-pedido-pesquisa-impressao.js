@@ -311,7 +311,7 @@ function buscarPed(){
 // ===== IMPRESSÃO =====
 function mkHdr(tipo){
   var n=document.getElementById('pnl').textContent,c=document.getElementById('pcl').textContent;
-  return 'DYNATEC MATERIAIS ELÉTRICOS LTDA\n08.714.980/0001-04 — Dynatec V2.777\n'+'═'.repeat(52)+'\n'+tipo+'\n'+'═'.repeat(52)+'\nNº: '+n+' | Data: 13/03/2026 | Responsável: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'─'.repeat(52)+'\n\n';
+  return 'HENRIQUE GERENCIAMENTO EMPRESARIAL\n54.746.625/0001-26 — Henrique V2.777\n'+'═'.repeat(52)+'\n'+tipo+'\n'+'═'.repeat(52)+'\nNº: '+n+' | Data: 13/03/2026 | Responsável: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'─'.repeat(52)+'\n\n';
 }
 function imprP(m){
   if(!pI.length){alert('Adicione ao menos um item ao pedido.');return;}
@@ -348,7 +348,7 @@ function imprEtq(){
     destEnd=(c.log2||c.log)+(c.num2?', '+c.num2:c.num?', '+c.num:'');
     destEnd2=(c.bairro2||c.bairro)+' — '+(c.cidade2||c.cidade)+'/'+(c.estado2||c.estado)+(c.cep2?' — CEP: '+c.cep2:c.cep?' — CEP: '+c.cep:'');
   }else{destEnd='Endereço não cadastrado';destEnd2='';}
-  var txt='┌────────────────────────────────────────────┐\n│  ◼ DESTINATÁRIO\n│  '+destNome+'\n│  '+destEnd+'\n│  '+destEnd2+'\n├────────────────────────────────────────────┤\n│  ◻ REMETENTE\n│  DYNATEC MATERIAIS ELÉTRICOS LTDA\n│  Guarulhos/SP — 08.714.980/0001-04\n│  Pedido Nº '+document.getElementById('pnl').textContent+'\n└────────────────────────────────────────────┘';
+  var txt='┌────────────────────────────────────────────┐\n│  ◼ DESTINATÁRIO\n│  '+destNome+'\n│  '+destEnd+'\n│  '+destEnd2+'\n├────────────────────────────────────────────┤\n│  ◻ REMETENTE\n│  HENRIQUE GERENCIAMENTO EMPRESARIAL\n│  São Paulo/SP — 54.746.625/0001-26\n│  Pedido Nº '+document.getElementById('pnl').textContent+'\n└────────────────────────────────────────────┘';
   shPrint('Etiqueta de Envio — Correios',txt);
 }
 function imprDecl(){
@@ -1377,7 +1377,7 @@ function renderImpressao(num, tipo){
       + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do cliente</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Data: ___/___/______</div></div>'
       + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Dynatec Materiais Elétricos Ltda</div></div>'
       + '</div>'
-      + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Dynatec V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
+      + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Henrique V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
       + '</div>';
 
   } else if(tipo==='etq'){
@@ -1406,7 +1406,7 @@ function renderImpressao(num, tipo){
     HTML = '<div style="max-width:600px;margin:0 auto;font-family:Arial,sans-serif;font-size:11px">'
       + '<div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:8px">DECLARAÇÃO DE CONTEÚDO</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
-      +   '<div><strong>Remetente:</strong> DYNATEC MATERIAIS ELÉTRICOS LTDA<br>CNPJ: 08.714.980/0001-04 — Guarulhos/SP</div>'
+      +   '<div><strong>Remetente:</strong> HENRIQUE GERENCIAMENTO EMPRESARIAL<br>CNPJ: 54.746.625/0001-26 — São Paulo/SP</div>'
       +   '<div><strong>Destinatário:</strong> '+cliNome+'<br>'+(endCli?endCli.replace(/\n/g,'<br>'):'Endereço não cadastrado')+'</div>'
       + '</div>'
       + '<div style="margin-bottom:8px"><strong>Pedido Nº:</strong> '+num+' &nbsp;|&nbsp; <strong>Data:</strong> '+data+'</div>'
@@ -1448,7 +1448,7 @@ function renderImpressao(num, tipo){
     }
     HTML += '</div>'
       + '<div style="margin-top:14px">Assinatura: ____________________________</div>'
-      + '<div style="margin-top:6px;font-size:9px;color:#888;text-align:center">Dynatec V2.777 SGE</div>'
+      + '<div style="margin-top:6px;font-size:9px;color:#888;text-align:center">Henrique V2.777 SGE</div>'
       + '</div>';
   }
 
