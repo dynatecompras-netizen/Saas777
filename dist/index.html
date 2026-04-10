@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Dynatec V2.777 - SGE</title>
+<title>Henrique Gerenciamento Empresarial</title>
 <link rel="stylesheet" href="css/main.css"/>
 </head>
 <body class="mode-light" data-accent="blue">
@@ -12,9 +12,9 @@
 <div id="ls">
   <div class="lcard">
     <div class="licon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-    <div class="ltitle">Dynatec</div>
-    <div class="lver">V2.777 · SGE</div>
-    <div class="lsub">Sistema de Gestão Empresarial<br>DYNATEC MATERIAIS ELÉTRICOS LTDA</div>
+    <div class="ltitle">Henrique</div>
+    <div class="lver">Gerenciamento Empresarial</div>
+    <div class="lsub">Sistema de Gestão Empresarial<br>HENRIQUE GERENCIAMENTO EMPRESARIAL</div>
     <div id="lclock" style="font-size:13px;font-weight:700;color:#0D6EFD;letter-spacing:1px;margin-bottom:1.5rem;font-variant-numeric:tabular-nums">00:00:00</div>
     <div class="lfield-outer">
       <label>Usuário</label>
@@ -50,14 +50,14 @@
 <div class="topbar">
   <div class="tlogo">
     <div class="tlogoicon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-    <div><div class="tlogotxt">Dynatec</div><div class="tlogover">V2.777 · SGE</div></div>
+    <div><div class="tlogotxt">Henrique</div><div class="tlogover">Gerenciamento Empresarial</div></div>
   </div>
   <div class="tmid">
     <div class="talert" id="btn-atraso" onclick="abrirModalAtraso()" style="display:none">⚠ <span id="atraso-count">0</span> Pedido(s) em Atraso!</div>
     <span class="tdate" id="tdate">13/03/2026</span>
   </div>
   <div class="tright">
-    <div class="tcompany"><strong>DYNATEC MATERIAIS ELÉTRICOS LTDA</strong>08.714.980/0001-04 · Acesso: 2075</div>
+    <div class="tcompany"><strong>HENRIQUE GERENCIAMENTO EMPRESARIAL</strong>54.746.625/0001-26 · Acesso: 2075</div>
     <div class="tavatar" id="tav">CL</div>
     <span class="tname" id="tnm">Claudete</span>
     <div class="theme-wrap">
@@ -215,8 +215,14 @@
 <div class="moverlay" id="m-pgto"><div class="mbox"><button class="mclose" onclick="closeM('m-pgto')">×</button>
   <div class="mtitle">💳 Informações de Pagamento (SHIFT+W)</div>
   <div class="mgrid">
-    <label>Forma</label><select id="pf"><option>À Vista</option><option>Boleto</option><option>Pix</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>Transferência</option><option>Cheque</option></select>
-    <label>Parcelas</label><select id="pp"><option>1x</option><option>2x</option><option>3x</option><option>4x</option><option>6x</option><option>10x</option><option>12x</option></select>
+    <label>Forma</label><select id="pf" onchange="togglePaymentFields()"><option>À Vista</option><option>Boleto</option><option>Pix</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>Transferência</option><option>Cheque</option></select>
+    <label id="pp-label">Parcelas</label><select id="pp"><option>1x</option><option>2x</option><option>3x</option><option>4x</option><option>6x</option><option>10x</option><option>12x</option></select>
+    <label id="ddl-label" style="display:none">DDL</label><input type="text" id="ddl" placeholder="Ex: 28" style="display:none"/>
+    <div id="ddl-suggestions" style="display:none;grid-column:span 2;margin-top:5px">
+      <button type="button" onclick="setDDL('28')">28 DDL</button>
+      <button type="button" onclick="setDDL('28, 35')">28, 35 DDL</button>
+      <button type="button" onclick="setDDL('28, 35, 42')">28, 35, 42 DDL</button>
+    </div>
     <label>Vencimento</label><input type="text" id="pv" placeholder="dd/mm/aaaa"/>
     <label>Desconto %</label><input type="text" id="pd" value="0,00"/>
     <label>Acréscimo %</label><input type="text" id="pa" value="0,00"/>
@@ -229,8 +235,9 @@
   <div class="mtitle">📝 Observações do Pedido (SHIFT+Q)</div>
   <div class="mgrid">
     <label>Nota interna</label><textarea id="on" placeholder="Informações internas..." style="min-height:50px"></textarea>
-    <label>Tipo de frete</label><select id="of"><option>CIF (remetente paga)</option><option>FOB (destinatário paga)</option><option>Terceiros</option><option>Sem frete</option></select>
-    <label>Transportadora</label><input type="text" id="ot" placeholder="Nome da transportadora"/>
+    <label>Tipo de frete</label><select id="of"><option>CIF (remetente paga)</option><option>FOB (destinatário paga)</option><option>Terceiros</option><option>Sem frete</option><option>Correio</option><option>Entrega</option><option>Retirada</option></select>
+    <label>Transportadora</label><input type="text" id="ot" placeholder="Nome da transportadora" oninput="toggleCarrierPhone()"/>
+    <label id="ot-phone-label" style="display:none">Telefone da Transportadora</label><input type="text" id="ot-phone" placeholder="(11) 99999-9999" style="display:none"/>
     <label>Prazo entrega</label><input type="text" id="opr" placeholder="Ex: 5 dias úteis"/>
     <label>Obs. NF-e</label><textarea id="onfe" style="min-height:38px" placeholder="Obs. que constará na nota..."></textarea>
   </div>
@@ -947,7 +954,7 @@
 
 </div><!-- /ct -->
 </div><!-- /ml -->
-<div class="foot">Dynatec V2.777 · SGE &nbsp;|&nbsp; Copyright © 2026. SMB Solution. Todos os direitos reservados.</div>
+<div class="foot">Henrique Gerenciamento Empresarial &nbsp;|&nbsp; Copyright © 2026. SMB Solution. Todos os direitos reservados.</div>
 </div><!-- /app -->
 
 <input type="file" id="fi" accept="image/*" style="display:none" onchange="handleImg(event)"/>

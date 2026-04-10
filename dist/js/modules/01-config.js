@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // CONFIGURAÇÃO
 // ═══════════════════════════════════════════════════════════════════
-var STORAGE_KEY='dynatec_sge_v1';
+var STORAGE_KEY='henrique_sge_v1';
 var LS_OK=false;
 (function(){
   try{

@@ -117,7 +117,7 @@ function selCli(cod){
   var c=DB.cli.find(function(x){return x.cod===cod;});
   if(c){document.getElementById('pcl').textContent=c.cod+' — '+c.nome;closeM('m-cli');}
 }
-function novoCli(){closeM('m-cli');showPg('clientes');}
+function novoCli(){closeM('m-cli');window.open('index.html#clientes', '_blank');}
 function editarCliAtual(){
   var t=document.getElementById('pcl').textContent;
   if(t==='—'){alert('Selecione um cliente primeiro.');return;}

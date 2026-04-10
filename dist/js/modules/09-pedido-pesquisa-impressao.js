@@ -83,6 +83,19 @@ function handleImg(e){
 }
 function togCusto(){showC=!showC;document.getElementById('btn-custo').classList.toggle('act',showC);renderI();}
 
+function toggleCarrierPhone(){
+  var transp = gv('ot');
+  var phoneLabel = document.getElementById('ot-phone-label');
+  var phoneInput = document.getElementById('ot-phone');
+  if(transp.trim()){
+    if(phoneLabel) phoneLabel.style.display = 'block';
+    if(phoneInput) phoneInput.style.display = 'block';
+  } else {
+    if(phoneLabel) phoneLabel.style.display = 'none';
+    if(phoneInput) phoneInput.style.display = 'none';
+  }
+}
+
 // ===== MODAIS SALVAR =====
 function savePgto(){
   pgI.f=gv('pf');pgI.p=gv('pp');
@@ -98,6 +111,9 @@ function saveObs(){
   if(fretelbl) fretelbl.textContent=freteVal.split(' ')[0];
   if(fretew) fretew.style.display='flex';
   var transp=gv('ot');
+  var transpPhone = gv('ot-phone');
+  obsI.transp = transp;
+  obsI.transpPhone = transpPhone;
   if(transp){
     var trw=document.getElementById('transp-w');
     var trl=document.getElementById('transp-lbl');
