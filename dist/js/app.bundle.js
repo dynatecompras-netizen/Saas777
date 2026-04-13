@@ -1395,7 +1395,7 @@ function novoProduto(){
 
 // ===== NCM AUTOCOMPLETE =====
 var NCM_DB={
-  '80654245':{grupo:'Cartuchos',marca:'Dynatec'},
+  '80654245':{grupo:'Cartuchos',marca:'Henrique'},
   '84433210':{grupo:'Impressoras',marca:''},
   '85168090':{grupo:'Resistencias',marca:''},
   '72202090':{grupo:'Acos Inox',marca:''},

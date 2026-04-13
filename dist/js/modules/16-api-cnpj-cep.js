@@ -96,10 +96,10 @@ function buscarCnpj(){
 
 function _cnpjFallbackDemo(cnpj, msg){
   var demo = {
-    '08714980000104':{razao_social:'HENRIQUE GERENCIAMENTO EMPRESARIAL',nome_fantasia:'HENRIQUE',
-      cep:'07010020',descricao_tipo_de_logradouro:'Avenida',logradouro:'Av. Tiradentes',
-      numero:'100',bairro:'Centro',municipio:'GUARULHOS',uf:'SP',
-      codigo_municipio_ibge:'3518800',opcao_pelo_simples:true,
+    '54746625000126':{razao_social:'HENRIQUE GERENCIAMENTO EMPRESARIAL',nome_fantasia:'HENRIQUE',
+      cep:'01001000',descricao_tipo_de_logradouro:'Rua',logradouro:'Av. Paulista',
+      numero:'1000',bairro:'Bela Vista',municipio:'SÃO PAULO',uf:'SP',
+      codigo_municipio_ibge:'3550308',opcao_pelo_simples:true,
       cnae_fiscal_descricao:'Comércio varejista de materiais elétricos'},
     '33000167000101':{razao_social:'GLOBO COMUNICACOES E PARTICIPACOES S.A.',nome_fantasia:'GLOBO',
       cep:'22460010',descricao_tipo_de_logradouro:'Rua',logradouro:'Rua Lopes Quintas',
