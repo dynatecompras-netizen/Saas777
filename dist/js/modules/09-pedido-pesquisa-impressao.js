@@ -1,4 +1,4 @@
-// ===== ITENS PEDIDO =====
+﻿// ===== ITENS PEDIDO =====
 function addItem(){
   var pid=gv('ped-prod');
   var qtd=parseInt(gv('ped-qtd'))||1;
@@ -6,14 +6,14 @@ function addItem(){
   var vu=parseFloat(vuRaw)||0;
   if(!pid){alert('Selecione um produto na busca acima.');return;}
   var prod=DB.prod.find(function(p){return String(p.cod)===String(pid);});
-  if(!prod){alert('Produto não encontrado. Selecione novamente.');return;}
+  if(!prod){alert('Produto nÃ£o encontrado. Selecione novamente.');return;}
   if(!vu){
     var vistaRaw=(prod.vista||'0').replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.');
     vu=parseFloat(vistaRaw)||0;
   }
   pI.push({n:pI.length+1,prod:prod,qtd:qtd,vu:vu,tot:qtd*vu,imgs:[null,null],cfop:prod.cfop||''});
   renderI();
-  // Limpar seleção para próximo item
+  // Limpar seleÃ§Ã£o para prÃ³ximo item
   sv('ped-prod','');
   sv('ped-qtd','1');
   sv('ped-vu','');
@@ -41,14 +41,14 @@ function renderI(){
     var s1=item.imgs[1]
       ?'<img src="'+item.imgs[1]+'" style="width:44px;height:38px;object-fit:cover;border-radius:5px">'
       :'<div style="width:44px;height:38px;border:1.5px dashed var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer" onclick="pickImg('+i+',1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>';
-    var ct=showC?'<td style="color:var(--am);font-size:10px">'+(item.prod.custo||'—')+'</td>':'';
+    var ct=showC?'<td style="color:var(--am);font-size:10px">'+(item.prod.custo||'â€”')+'</td>':'';
     html+='<tr>'
       +'<td style="text-align:center;font-weight:700;color:var(--acc)">'+(i+1)+'</td>'
       +'<td><div style="display:flex;gap:3px">'+s0+s1+'</div></td>'
-      +'<td><strong>'+item.prod.cod+' — '+item.prod.desc+'</strong>'
+      +'<td><strong>'+item.prod.cod+' â€” '+item.prod.desc+'</strong>'
         +(item.cfop?'<div style="font-size:10px;color:var(--mt)">CFOP: '+item.cfop+'</div>':'')
         +'</td>'
-      +'<td style="font-size:10px">'+(item.prod.ncm||'—')+'</td>'
+      +'<td style="font-size:10px">'+(item.prod.ncm||'â€”')+'</td>'
       +'<td style="text-align:center">'+item.qtd+'</td>'
       +'<td style="font-size:10px">'+(item.prod.un||'PC')+'</td>'
       +'<td style="font-weight:600">R$ '+item.vu.toFixed(2).replace('.',',')+'</td>'
@@ -69,7 +69,7 @@ function rmI(i){pI.splice(i,1);pI.forEach(function(x,n){x.n=n+1;});renderI();}
 function editI(i){
   var item=pI[i];
   var nq=prompt('Quantidade (atual: '+item.qtd+'):',item.qtd);if(nq===null)return;
-  var nv=prompt('Valor unitário (atual: '+item.vu.toFixed(2)+'):',item.vu.toFixed(2));if(nv===null)return;
+  var nv=prompt('Valor unitÃ¡rio (atual: '+item.vu.toFixed(2)+'):',item.vu.toFixed(2));if(nv===null)return;
   item.qtd=parseInt(nq)||item.qtd;
   item.vu=parseFloat(nv.replace(',','.'))||item.vu;
   item.tot=item.qtd*item.vu;renderI();
@@ -120,7 +120,7 @@ function saveObs(){
     if(trw) trw.style.display='flex';
     if(trl) trl.textContent=transp;
   }
-  logH('Observações','Frete: '+freteVal+(transp?' | '+transp:''));
+  logH('ObservaÃ§Ãµes','Frete: '+freteVal+(transp?' | '+transp:''));
   closeM('m-obs');
 }
 function saveFat(){
@@ -131,23 +131,23 @@ function alterarSenha(){
   var a=gv('s-atual'),n=gv('s-nova'),c=gv('s-conf');
   if(!usuarioAtual||a!==usuarioAtual.pw){alert('Senha atual incorreta.');return;}
   if(!n||n.length<4){alert('A nova senha deve ter ao menos 4 caracteres.');return;}
-  if(n!==c){alert('A confirmação não confere com a nova senha.');return;}
+  if(n!==c){alert('A confirmaÃ§Ã£o nÃ£o confere com a nova senha.');return;}
   usuarioAtual.pw=n;
   var idx=USERS.findIndex(function(x){return x.login===usuarioAtual.login;});
   if(idx>-1)USERS[idx].pw=n;
   logH('Senha','Senha de '+usuarioAtual.nome+' alterada');
-  showToast('✅ Senha alterada com sucesso!','ok',3500);
+  showToast('âœ… Senha alterada com sucesso!','ok',3500);
   closeM('m-senha');['s-atual','s-nova','s-conf'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
 }
 
 // ===== SALVAR PEDIDO =====
 function salvarPedido(){
-  if(!pI.length){showToast('⚠ Adicione ao menos um item ao pedido.','err',3000);return;}
+  if(!pI.length){showToast('âš  Adicione ao menos um item ao pedido.','err',3000);return;}
   var cli=document.getElementById('pcl').textContent;
-  if(cli==='—'){showToast('⚠ Selecione um cliente para o pedido.','err',3000);return;}
+  if(cli==='â€”'){showToast('âš  Selecione um cliente para o pedido.','err',3000);return;}
   var tot=pI.reduce(function(s,i){return s+i.tot;},0);
   var num=DB.nped++;
-  // Data de criação: usar a que foi definida ao abrir (imutável)
+  // Data de criaÃ§Ã£o: usar a que foi definida ao abrir (imutÃ¡vel)
   // Se por algum motivo estiver vazia, usar agora
   var criacao = _pedCriadoEm || timestampCompleto();
   var entrega = _pedEntrega  || calcDataEntregaPadrao();
@@ -156,9 +156,9 @@ function salvarPedido(){
     data:hojeStr(),
     hora:agoraStr(),
     criadoEm:criacao,       // timestamp completo dd/mm/aaaa HH:MM:SS
-    dataEntrega:entrega,    // data de entrega (editável)
+    dataEntrega:entrega,    // data de entrega (editÃ¡vel)
     resp:usuarioAtual?usuarioAtual.nome:'Operador',
-    cli:cli.replace(/^\d+ — /,''),
+    cli:cli.replace(/^\d+ â€” /,''),
     cliFull:cli,
     itens:pI.length,
     tot:tot,
@@ -177,40 +177,40 @@ function salvarPedido(){
     total:tot,status:'Pendente',tipo:'ped',
     criadoEm:criacao,dataEntrega:entrega
   });
-  logH('Pedido','Nº '+num+' — '+ped.cli+' — R$ '+tot.toFixed(2)+' — Entrega: '+entrega);
-  // Atualizar pibar com número salvo
+  logH('Pedido','NÂº '+num+' â€” '+ped.cli+' â€” R$ '+tot.toFixed(2)+' â€” Entrega: '+entrega);
+  // Atualizar pibar com nÃºmero salvo
   var pnl=document.getElementById('pnl');if(pnl)pnl.textContent=num;
   var nfePed=document.getElementById('nfe-ped');if(nfePed)nfePed.textContent=num;
   renderPedSide();
   renderKPIs();
   atualizarBotaoAtraso();
   pI=[];renderI();
-  showToast('✅ Pedido Nº '+num+' salvo! Entrega: '+entrega,'ok',4000);
+  showToast('âœ… Pedido NÂº '+num+' salvo! Entrega: '+entrega,'ok',4000);
   salvarDB();
   showPg('dash');
 }
 function novoPedido(){
   pI=[];
   renderI();
-  // Datas: criação = agora (imutável); entrega = +7 dias úteis (editável)
+  // Datas: criaÃ§Ã£o = agora (imutÃ¡vel); entrega = +7 dias Ãºteis (editÃ¡vel)
   _pedCriadoEm = timestampCompleto();
   _pedEntrega  = calcDataEntregaPadrao();
   // Atualizar pibar
-  var pnl=document.getElementById('pnl');if(pnl)pnl.textContent='—';
-  var pcl=document.getElementById('pcl');if(pcl)pcl.textContent='—';
+  var pnl=document.getElementById('pnl');if(pnl)pnl.textContent='â€”';
+  var pcl=document.getElementById('pcl');if(pcl)pcl.textContent='â€”';
   var ptl=document.getElementById('ptl');if(ptl)ptl.textContent='R$ 0,00';
   var pedtot=document.getElementById('ped-total');if(pedtot)pedtot.textContent='R$ 0,00';
-  var presp=document.getElementById('presp');if(presp)presp.textContent=usuarioAtual?usuarioAtual.nome:'—';
+  var presp=document.getElementById('presp');if(presp)presp.textContent=usuarioAtual?usuarioAtual.nome:'â€”';
   var dc=document.getElementById('pdata-criacao');if(dc)dc.textContent=_pedCriadoEm;
   var de=document.getElementById('pdata-entrega');if(de)de.textContent=_pedEntrega;
   ['pgto-w','frete-w','fat-w','transp-w'].forEach(function(id){
     var el=document.getElementById(id);if(el)el.style.display='none';
   });
-  pgI={f:'À Vista',p:'1x'};obsI={fr:''};fatConf=false;
+  pgI={f:'Ã€ Vista',p:'1x'};obsI={fr:''};fatConf=false;
   ['ped-search','ped-prod','ped-vu'].forEach(function(id){sv(id,'');});
   var prv=document.getElementById('prod-selected-preview');
   if(prv)prv.style.display='none';
-  logH('Pedido','Novo pedido iniciado — entrega prevista: '+_pedEntrega);
+  logH('Pedido','Novo pedido iniciado â€” entrega prevista: '+_pedEntrega);
 }
 
 // ===== NAVEGAR PEDIDOS =====
@@ -229,68 +229,68 @@ function carregaPed(num){
   var all=lastPeds.concat(DB.ped);
   var p=all.find(function(x){return x.num===num;});if(!p)return;
   document.getElementById('pnl').textContent=p.num;
-  document.getElementById('pcl').textContent=p.cliFull||(p.num+' — '+p.cli);
+  document.getElementById('pcl').textContent=p.cliFull||(p.num+' â€” '+p.cli);
   document.getElementById('ptl').textContent='R$ '+((p.total||p.tot||0).toFixed(2).replace('.',','));
   document.getElementById('ped-total').textContent='R$ '+((p.total||p.tot||0).toFixed(2).replace('.',','));
   var nfePed=document.getElementById('nfe-ped');if(nfePed)nfePed.textContent=p.num;
   // Restaurar datas na pibar
   var presp=document.getElementById('presp');
-  if(presp)presp.textContent=p.resp||'—';
+  if(presp)presp.textContent=p.resp||'â€”';
   var dc=document.getElementById('pdata-criacao');
-  if(dc)dc.textContent=p.criadoEm||p.data+' '+p.hora||'—';
+  if(dc)dc.textContent=p.criadoEm||p.data+' '+p.hora||'â€”';
   var de=document.getElementById('pdata-entrega');
-  if(de)de.textContent=p.dataEntrega||'—';
-  // Guardar nas vars globais para edição
+  if(de)de.textContent=p.dataEntrega||'â€”';
+  // Guardar nas vars globais para ediÃ§Ã£o
   _pedCriadoEm=p.criadoEm||p.data||'';
   _pedEntrega=p.dataEntrega||'';
 }
 
-// ===== AÇÕES DO PEDIDO =====
+// ===== AÃ‡Ã•ES DO PEDIDO =====
 function copiarPedido(){
-  var n=document.getElementById('pnl').textContent;if(n==='—'){alert('Nenhum pedido selecionado.');return;}
+  var n=document.getElementById('pnl').textContent;if(n==='â€”'){alert('Nenhum pedido selecionado.');return;}
   if(!confirm('Copiar pedido '+n+'?'))return;
-  var num=DB.nped++;logH('Cópia','Pedido '+n+' → '+num);alert('Pedido '+n+' copiado como Nº '+num+'!');
+  var num=DB.nped++;logH('CÃ³pia','Pedido '+n+' â†’ '+num);alert('Pedido '+n+' copiado como NÂº '+num+'!');
 }
 function transformarOrc(){
-  var n=document.getElementById('pnl').textContent;if(n==='—'){alert('Nenhum pedido selecionado.');return;}
-  if(!confirm('Transformar pedido '+n+' em orçamento?'))return;
-  logH('→Orçamento','Pedido '+n);alert('Pedido '+n+' transformado em orçamento!');
+  var n=document.getElementById('pnl').textContent;if(n==='â€”'){alert('Nenhum pedido selecionado.');return;}
+  if(!confirm('Transformar pedido '+n+' em orÃ§amento?'))return;
+  logH('â†’OrÃ§amento','Pedido '+n);alert('Pedido '+n+' transformado em orÃ§amento!');
 }
 function atualizarPed(){
-  var n=document.getElementById('pnl').textContent;if(n==='—'){alert('Nenhum pedido selecionado.');return;}
-  logH('Atualização','Pedido '+n);alert('Pedido '+n+' atualizado!');
+  var n=document.getElementById('pnl').textContent;if(n==='â€”'){alert('Nenhum pedido selecionado.');return;}
+  logH('AtualizaÃ§Ã£o','Pedido '+n);alert('Pedido '+n+' atualizado!');
 }
 function excluirPedido(){
-  var n=document.getElementById('pnl').textContent;if(n==='—'){alert('Nenhum pedido selecionado.');return;}
-  if(!confirm('Excluir pedido '+n+'?\nEsta ação não pode ser desfeita.'))return;
+  var n=document.getElementById('pnl').textContent;if(n==='â€”'){alert('Nenhum pedido selecionado.');return;}
+  if(!confirm('Excluir pedido '+n+'?\nEsta aÃ§Ã£o nÃ£o pode ser desfeita.'))return;
   DB.ped=DB.ped.filter(function(p){return p.num!==parseInt(n);});
   lastPeds=lastPeds.filter(function(p){return p.num!==parseInt(n);});
-  logH('Exclusão','Pedido '+n+' excluído');
-  novoPedido();renderPedSide();alert('Pedido '+n+' excluído.');
+  logH('ExclusÃ£o','Pedido '+n+' excluÃ­do');
+  novoPedido();renderPedSide();alert('Pedido '+n+' excluÃ­do.');
 
   salvarDB();
 }
 function enviarWhatsApp(){
-  var cli=document.getElementById('pcl').textContent;if(cli==='—'){alert('Selecione um cliente primeiro.');return;}
+  var cli=document.getElementById('pcl').textContent;if(cli==='â€”'){alert('Selecione um cliente primeiro.');return;}
   var cod=parseInt(cli.split(' ')[0]);
   var c=DB.cli.find(function(x){return x.cod===cod;});
   if(c&&c.wa){
     logH('WhatsApp','Pedido enviado para '+c.wa);
-    alert('WhatsApp: '+c.wa+'\n\nEm produção: abrirá link direto com o pedido em PDF.');
-  }else{alert('Cliente não possui WhatsApp cadastrado.\nEdite o cadastro do cliente e informe o número.');}
+    alert('WhatsApp: '+c.wa+'\n\nEm produÃ§Ã£o: abrirÃ¡ link direto com o pedido em PDF.');
+  }else{alert('Cliente nÃ£o possui WhatsApp cadastrado.\nEdite o cadastro do cliente e informe o nÃºmero.');}
 }
 function enviarEmail(){
-  var cli=document.getElementById('pcl').textContent;if(cli==='—'){alert('Selecione um cliente primeiro.');return;}
+  var cli=document.getElementById('pcl').textContent;if(cli==='â€”'){alert('Selecione um cliente primeiro.');return;}
   var cod=parseInt(cli.split(' ')[0]);
   var c=DB.cli.find(function(x){return x.cod===cod;});
   if(c&&c.email){logH('E-mail','Enviado para '+c.email);alert('E-mail enviado para: '+c.email);}
-  else{alert('Cliente não possui e-mail cadastrado.\nEdite o cadastro do cliente e informe o e-mail.');}
+  else{alert('Cliente nÃ£o possui e-mail cadastrado.\nEdite o cadastro do cliente e informe o e-mail.');}
 }
 function remPedBranco(){
   if(!confirm('Remover todos os pedidos em branco (sem itens)?'))return;
   var a=DB.ped.length;DB.ped=DB.ped.filter(function(p){return p.itens>0;});
   logH('Limpeza','Removidos '+(a-DB.ped.length)+' pedido(s) em branco');
-  alert('Operação concluída. Removidos '+(a-DB.ped.length)+' pedido(s) em branco.');
+  alert('OperaÃ§Ã£o concluÃ­da. Removidos '+(a-DB.ped.length)+' pedido(s) em branco.');
 }
 
 // ===== BUSCA PEDIDO =====
@@ -300,37 +300,196 @@ function buscarPed(){
   var res=all.filter(function(p){return(!num||String(p.num)===num)&&(!cli||(p.cli||'').toLowerCase().includes(cli));});
   var div=document.getElementById('br');
   if(!res.length){div.innerHTML='<div class="emsg">Nenhum pedido encontrado.</div>';return;}
-  div.innerHTML='<table class="tbl" style="margin-top:8px"><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Total</th></tr></thead><tbody>'
+  div.innerHTML='<table class="tbl" style="margin-top:8px"><thead><tr><th>NÂº</th><th>Data</th><th>Cliente</th><th>Total</th></tr></thead><tbody>'
     +res.map(function(p){
       return'<tr style="cursor:pointer" onclick="carregaPed('+p.num+');closeM(\'m-busca\');showPg(\'pedido\')">'
-        +'<td style="color:var(--acc);font-weight:700">'+p.num+'</td><td>'+p.data+'</td><td>'+(p.cli||'—')+'</td>'
+        +'<td style="color:var(--acc);font-weight:700">'+p.num+'</td><td>'+p.data+'</td><td>'+(p.cli||'â€”')+'</td>'
         +'<td style="color:var(--gn);font-weight:600">R$&nbsp;'+((p.total||p.tot||0).toFixed(2).replace('.',','))+'</td></tr>';
     }).join('')+'</tbody></table>';
 }
 
-// ===== IMPRESSÃO =====
+// ===== IMPRESSÃƒO =====
+function formatCurrency(value){
+  var num = typeof value === 'string' ? parseFloat(value.replace(',','.').replace(/[^0-9-.]/g,'')) : parseFloat(value);
+  if(isNaN(num)) num = 0;
+  return 'R$ ' + num.toFixed(2).replace('.',',');
+}
+function escapeHtml(value){
+  if(value===null||value===undefined) return '';
+  return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function getCurrentOrderForPrint(type){
+  var orderId = document.getElementById('pnl') ? document.getElementById('pnl').textContent.trim() : 'â€”';
+  var clientName = document.getElementById('pcl') ? document.getElementById('pcl').textContent.trim() : 'â€”';
+  var createdDate = document.getElementById('pdata-criacao') ? document.getElementById('pdata-criacao').textContent.trim() : '';
+  var deliveryDate = document.getElementById('pdata-entrega') ? document.getElementById('pdata-entrega').textContent.trim() : '';
+  var total = 0;
+  var products = [];
+  if(Array.isArray(pI)){
+    products = pI.map(function(item){
+      var subtotal = parseFloat(item.tot) || (parseFloat(item.qtd||0) * parseFloat(item.vu||0));
+      total += subtotal;
+      return {
+        name: item.prod.desc || item.prod.cod || 'Produto',
+        quantity: item.qtd || 0,
+        price: parseFloat(item.vu) || 0,
+        subtotal: subtotal
+      };
+    });
+  }
+  if(!total && document.getElementById('ptl')){
+    total = parseFloat((document.getElementById('ptl').textContent||'').replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.'))||0;
+  }
+  var transportType = (obsI && obsI.transp) ? obsI.transp : '';
+  var notes = '';
+  if(obsI){
+    if(obsI.fr) notes += 'Frete: '+obsI.fr;
+    if(obsI.transpPhone) notes += (notes ? ' | ' : '') + 'Contato: '+obsI.transpPhone;
+  }
+  return {
+    id: orderId || 'â€”',
+    clientName: clientName || 'â€”',
+    date: createdDate || '',
+    deliveryDate: deliveryDate || '',
+    transportType: transportType,
+    notes: notes,
+    products: products,
+    total: total
+  };
+}
+function generateOrderHTML(order,type){
+  var isShipping = type==='shipping';
+  var rows = '';
+  if(Array.isArray(order.products) && order.products.length){
+    order.products.forEach(function(product,index){
+      rows += '<tr>'
+        + '<td style="text-align:center">'+(index+1)+'</td>'
+        + '<td>'+escapeHtml(product.name)+'</td>'
+        + '<td style="text-align:center">'+escapeHtml(product.quantity)+'</td>'
+        + '<td style="text-align:right">'+formatCurrency(product.price)+'</td>'
+        + '<td style="text-align:right">'+formatCurrency(product.subtotal)+'</td>'
+        + '</tr>';
+    });
+  } else {
+    rows = '<tr><td colspan="5" style="text-align:center;color:#666;padding:16px">Nenhum produto adicionado.</td></tr>';
+  }
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pedido '+escapeHtml(order.id)+'</title>'
+    + '<style>html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif;}body{padding:18mm;}'
+    + '*,*::before,*::after{box-sizing:border-box;}h1{margin:0 0 6px;font-size:18px;}h2{margin:0 0 4px;font-size:14px;}p{margin:0;}'
+    + '.header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px;}'
+    + '.company{max-width:58%;}'
+    + '.company .name{font-size:18px;font-weight:700;margin-bottom:4px;}'
+    + '.company .info{font-size:11px;line-height:1.5;color:#444;}'
+    + '.meta{min-width:180px;text-align:right;font-size:12px;line-height:1.6;}'
+    + '.meta strong{display:block;color:#222;margin-bottom:4px;font-weight:600;}'
+    + '.section{margin-bottom:18px;}'
+    + '.section-title{font-size:11px;text-transform:uppercase;color:#555;letter-spacing:.08em;margin-bottom:10px;}'
+    + '.box{border:1px solid #ddd;border-radius:10px;background:#fafafa;padding:14px;}'
+    + 'table{width:100%;border-collapse:collapse;font-size:12px;}'
+    + 'th,td{padding:10px 8px;border:1px solid #ddd;}'
+    + 'th{background:#0d6efd;color:#fff;text-align:left;font-weight:600;}'
+    + '.right{text-align:right;}'
+    + '.footer{display:flex;justify-content:flex-end;margin-top:18px;font-size:14px;font-weight:700;}'
+    + '.shipping-block{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}'
+    + '.shipping-block .item{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;}'
+    + '.shipping-block .item strong{display:block;margin-bottom:6px;font-size:11px;color:#444;}'
+    + '.notes{min-height:60px;border:1px dashed #ccc;border-radius:8px;padding:10px;font-size:12px;line-height:1.5;background:#fff;color:#222;white-space:pre-wrap;}'
+    + '@page{size:A4;margin:16mm;}@media print{body{padding:0;} .no-print{display:none;}}</style>'
+    + '</head><body>'
+    + '<div class="header"><div class="company">'
+    + '<div class="name">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
+    + '<div class="info">CNPJ: 54.746.625/0001-26<br>SÃ£o Paulo â€” SP</div>'
+    + '</div><div class="meta">'
+    + '<strong>Pedido</strong><span>'+escapeHtml(order.id)+'</span>'
+    + '<strong>Cliente</strong><span>'+escapeHtml(order.clientName)+'</span>'
+    + '<strong>Data</strong><span>'+escapeHtml(order.date)+'</span>'
+    + (isShipping?'<strong>Entrega</strong><span>'+escapeHtml(order.deliveryDate||'â€”')+'</span>':'')
+    + '</div></div>'
+    + '<div class="section"><div class="section-title">Produtos</div>'
+    + '<div class="box"><table><thead><tr><th style="width:5%;">#</th><th>Produto</th><th style="width:12%;text-align:center">Quantidade</th>'
+    + '<th style="width:16%;text-align:right">PreÃ§o</th><th style="width:16%;text-align:right">Subtotal</th></tr></thead><tbody>'
+    + rows + '</tbody></table></div></div>'
+    + (isShipping?'<div class="section"><div class="section-title">Envio</div>'
+    + '<div class="box shipping-block"><div class="item"><strong>Transporte</strong><div>'+escapeHtml(order.transportType || 'NÃ£o informado')+'</div></div>'
+    + '<div class="item"><strong>Entrega prevista</strong><div>'+escapeHtml(order.deliveryDate || 'â€”')+'</div></div>'
+    + '<div class="item" style="grid-column:1 / -1"><strong>Notas adicionais</strong><div class="notes">'+escapeHtml(order.notes || 'â€”')+'</div></div>'
+    + '</div></div>':'')
+    + '<div class="footer">Total do pedido: '+formatCurrency(order.total||0)+'</div>'
+    + '</body></html>';
+}
+function openPrintWindow(html){
+  var printWindow = window.open('', '_blank');
+  if(!printWindow){
+    alert('NÃ£o foi possÃ­vel abrir a janela de impressÃ£o. Desative bloqueadores de pop-up.');
+    return;
+  }
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+}
+function downloadOrderPDF(order,type){
+  if(!window.jspdf && !window.jsPDF){
+    console.warn('jsPDF nÃ£o disponÃ­vel.');
+    return false;
+  }
+  var PDF = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : window.jsPDF;
+  if(!PDF){
+    console.warn('Construtor jsPDF nÃ£o encontrado.');
+    return false;
+  }
+  var doc = new PDF({ unit:'mm', format:'a4' });
+  var y = 14;
+  doc.setFontSize(14); doc.text('HENRIQUE GERENCIAMENTO EMPRESARIAL', 14, y); y += 8;
+  doc.setFontSize(10); doc.text('Pedido: ' + order.id, 14, y); doc.text('Cliente: ' + order.clientName, 110, y); y += 6;
+  doc.text('Data: ' + order.date, 14, y);
+  if(type==='shipping'){ doc.text('Entrega: ' + (order.deliveryDate || 'â€”'), 110, y); }
+  y += 10;
+  doc.setFontSize(9); doc.text('Produtos', 14, y); y += 6;
+  if(Array.isArray(order.products) && order.products.length){
+    doc.setFontSize(8);
+    doc.text('NÂº', 14, y); doc.text('Produto', 24, y); doc.text('Qtde', 120, y); doc.text('PreÃ§o', 140, y); doc.text('Subtotal', 170, y); y += 5;
+    order.products.forEach(function(product,index){
+      if(y > 275){ doc.addPage(); y = 14; }
+      doc.text(String(index+1), 14, y);
+      doc.text(String(product.name), 24, y);
+      doc.text(String(product.quantity), 120, y);
+      doc.text(formatCurrency(product.price), 140, y);
+      doc.text(formatCurrency(product.subtotal), 170, y);
+      y += 6;
+    });
+  } else {
+    doc.text('Nenhum produto adicionado.', 14, y); y += 8;
+  }
+  if(type==='shipping'){
+    y += 6;
+    doc.text('Transporte: ' + (order.transportType || 'NÃ£o informado'), 14, y); y += 6;
+    doc.text('Entrega prevista: ' + (order.deliveryDate || 'â€”'), 14, y); y += 6;
+    doc.text('Notas: ' + (order.notes || 'â€”'), 14, y); y += 8;
+  }
+  y += 8;
+  doc.setFontSize(11); doc.text('Total do pedido: ' + formatCurrency(order.total || 0), 14, y);
+  doc.save('pedido-' + String(order.id || 'sem-numero') + '.pdf');
+  return true;
+}
+function handlePrint(order,type){
+  if(!order || !Array.isArray(order.products) || !order.products.length){
+    alert('Adicione ao menos um item ao pedido.');
+    return;
+  }
+  var html = generateOrderHTML(order,type);
+  openPrintWindow(html);
+}
+
 function mkHdr(tipo){
   var n=document.getElementById('pnl').textContent,c=document.getElementById('pcl').textContent;
-  return 'HENRIQUE GERENCIAMENTO EMPRESARIAL\n54.746.625/0001-26 — Henrique V2.777\n'+'═'.repeat(52)+'\n'+tipo+'\n'+'═'.repeat(52)+'\nNº: '+n+' | Data: 13/03/2026 | Responsável: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'─'.repeat(52)+'\n\n';
+  return 'HENRIQUE GERENCIAMENTO EMPRESARIAL\n54.746.625/0001-26 â€” Henrique V2.777\n'+'â•'.repeat(52)+'\n'+tipo+'\n'+'â•'.repeat(52)+'\nNÂº: '+n+' | Data: 13/03/2026 | ResponsÃ¡vel: Claudete\nCliente: '+c+'\nPagamento: '+pgI.f+' '+pgI.p+(obsI.fr?'\nFrete: '+obsI.fr:'')+'\n'+'â”€'.repeat(52)+'\n\n';
 }
 function imprP(m){
   if(!pI.length){alert('Adicione ao menos um item ao pedido.');return;}
-  var num=parseInt(document.getElementById('pnl').textContent)||0;
-  var tipo=m==='F'?'ped':'fab';
-  if(num>0){
-    gerarImpressao(num,tipo);
-  }else{
-    // Sem número de pedido salvo — usa modal de texto simples
-    var txt=mkHdr(m==='F'?'PEDIDO — COM VALORES':'PEDIDO — SEM VALORES');
-    pI.forEach(function(it){
-      txt+=String(it.n).padStart(2)+'. '+it.prod.desc.substring(0,38)+'\n';
-      txt+='   Qtde: '+it.qtd+' '+it.prod.un+' | NCM: '+it.prod.ncm;
-      if(m==='F')txt+=' | R$ '+it.vu.toFixed(2).replace('.',',')+' | Total: R$ '+it.tot.toFixed(2).replace('.',',');
-      txt+='\n';
-    });
-    if(m==='F'){var t=pI.reduce(function(s,it){return s+it.tot;},0);txt+='\n'+'─'.repeat(52)+'\nTOTAL: R$ '+t.toFixed(2).replace('.',',');}
-    shPrint(m==='F'?'Pedido (com valores)':'Pedido Fábrica (sem valores)',txt);
-  }
+  var type = m==='F' ? 'standard' : 'shipping';
+  var order = getCurrentOrderForPrint(type);
+  handlePrint(order,type);
 }
 function imprEtq(){
   var num=parseInt(document.getElementById('pnl').textContent)||0;
@@ -339,39 +498,39 @@ function imprEtq(){
   var cliTxt=document.getElementById('pcl').textContent;
   var cod=parseInt(cliTxt.split(' ')[0]);
   var c=DB.cli.find(function(x){return x.cod===cod;});
-  var destNome=cliTxt.replace(/^\d+ — /,'');
+  var destNome=cliTxt.replace(/^\d+ â€” /,'');
   var destEnd,destEnd2;
   if(c&&c.usaMesmoEnd){
-    destEnd=(c.tipoLog?c.tipoLog+' ':'')+c.log+(c.num?', '+c.num:'')+(c.comp?' — '+c.comp:'');
-    destEnd2=c.bairro+' — '+c.cidade+'/'+c.estado+(c.cep?' — CEP: '+c.cep:'');
+    destEnd=(c.tipoLog?c.tipoLog+' ':'')+c.log+(c.num?', '+c.num:'')+(c.comp?' â€” '+c.comp:'');
+    destEnd2=c.bairro+' â€” '+c.cidade+'/'+c.estado+(c.cep?' â€” CEP: '+c.cep:'');
   }else if(c){
     destEnd=(c.log2||c.log)+(c.num2?', '+c.num2:c.num?', '+c.num:'');
-    destEnd2=(c.bairro2||c.bairro)+' — '+(c.cidade2||c.cidade)+'/'+(c.estado2||c.estado)+(c.cep2?' — CEP: '+c.cep2:c.cep?' — CEP: '+c.cep:'');
-  }else{destEnd='Endereço não cadastrado';destEnd2='';}
-  var txt='┌────────────────────────────────────────────┐\n│  ◼ DESTINATÁRIO\n│  '+destNome+'\n│  '+destEnd+'\n│  '+destEnd2+'\n├────────────────────────────────────────────┤\n│  ◻ REMETENTE\n│  HENRIQUE GERENCIAMENTO EMPRESARIAL\n│  São Paulo/SP — 54.746.625/0001-26\n│  Pedido Nº '+document.getElementById('pnl').textContent+'\n└────────────────────────────────────────────┘';
-  shPrint('Etiqueta de Envio — Correios',txt);
+    destEnd2=(c.bairro2||c.bairro)+' â€” '+(c.cidade2||c.cidade)+'/'+(c.estado2||c.estado)+(c.cep2?' â€” CEP: '+c.cep2:c.cep?' â€” CEP: '+c.cep:'');
+  }else{destEnd='EndereÃ§o nÃ£o cadastrado';destEnd2='';}
+  var txt='â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”\nâ”‚  â—¼ DESTINATÃRIO\nâ”‚  '+destNome+'\nâ”‚  '+destEnd+'\nâ”‚  '+destEnd2+'\nâ”œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¤\nâ”‚  â—» REMETENTE\nâ”‚  HENRIQUE GERENCIAMENTO EMPRESARIAL\nâ”‚  SÃ£o Paulo/SP â€” 54.746.625/0001-26\nâ”‚  Pedido NÂº '+document.getElementById('pnl').textContent+'\nâ””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜';
+  shPrint('Etiqueta de Envio â€” Correios',txt);
 }
 function imprDecl(){
   var num=parseInt(document.getElementById('pnl').textContent)||0;
   if(num>0){ gerarImpressao(num,'decl'); return; }
   // Fallback modal texto
-  var txt=mkHdr('DECLARAÇÃO DE CONTEÚDO');
+  var txt=mkHdr('DECLARAÃ‡ÃƒO DE CONTEÃšDO');
   pI.forEach(function(i){txt+=String(i.n).padStart(2)+'. '+i.prod.desc.substring(0,40)+'\n    Qtde: '+i.qtd+' '+i.prod.un+' | NCM: '+i.prod.ncm+'\n';});
-  txt+='\nDeclaro, sob as penas da lei, que o conteúdo\ndescrito acima é verdadeiro e exato.\n\nData: 13/03/2026\n\n_______________________________\nAssinatura / Carimbo';
-  shPrint('Declaração de Conteúdo',txt);
+  txt+='\nDeclaro, sob as penas da lei, que o conteÃºdo\ndescrito acima Ã© verdadeiro e exato.\n\nData: 13/03/2026\n\n_______________________________\nAssinatura / Carimbo';
+  shPrint('DeclaraÃ§Ã£o de ConteÃºdo',txt);
 }
 function imprComanda(){
   var num=parseInt(document.getElementById('pnl').textContent)||0;
   if(num>0){ gerarImpressao(num,'com'); return; }
   // Fallback modal texto
-  var txt='COMANDA — PEDIDO Nº '+document.getElementById('pnl').textContent+'\nCliente: '+document.getElementById('pcl').textContent+'\nData: 13/03/2026\n'+'─'.repeat(44)+'\n';
+  var txt='COMANDA â€” PEDIDO NÂº '+document.getElementById('pnl').textContent+'\nCliente: '+document.getElementById('pcl').textContent+'\nData: 13/03/2026\n'+'â”€'.repeat(44)+'\n';
   pI.forEach(function(i){txt+=String(i.n).padStart(2)+'. '+i.prod.desc.substring(0,36)+'\n    Qtde: '+i.qtd+' '+i.prod.un+'\n';});
-  txt+='\n'+'─'.repeat(44)+'\nAssinatura: ________________________\nData entrega: ______________________';
+  txt+='\n'+'â”€'.repeat(44)+'\nAssinatura: ________________________\nData entrega: ______________________';
   shPrint('Comanda',txt);
 }
 function shPrint(t,c){document.getElementById('mpt').textContent=t;document.getElementById('mpp').textContent=c;openM('m-print');}
 
-// ===== RELATÓRIO =====
+// ===== RELATÃ“RIO =====
 function renderRel(){
   var all=lastPeds.concat(DB.ped.map(function(p){return{num:p.num,data:p.data,hora:p.hora,resp:p.resp,cli:p.cli,itens:p.itens,total:p.tot,status:p.status};}));
   // Filtros
@@ -390,7 +549,7 @@ function renderRel(){
     return'<tr>'
       +'<td style="color:var(--acc);font-weight:700;cursor:pointer" onclick="carregaPed('+p.num+');showPg(&quot;pedido&quot;)">'+p.num+'</td>'
       +'<td>'+p.data+'</td><td>'+p.hora+'</td><td>'+p.resp+'</td><td>'+p.cli+'</td>'
-      +'<td style="text-align:center">'+(p.itens||'—')+'</td>'
+      +'<td style="text-align:center">'+(p.itens||'â€”')+'</td>'
       +'<td style="font-weight:600;color:var(--gn)">R$ '+((p.total||0).toFixed(2).replace('.',','))+'</td>'
       +'<td><span class="badge '+sb+'">'+p.status+'</span></td>'
       +'<td><button class="bedit" onclick="carregaPed('+p.num+');showPg(&quot;pedido&quot;)">Abrir</button></td>'
@@ -407,19 +566,19 @@ function renderPend(){
   var pends=lastPeds.concat(DB.ped).filter(function(p){return p.status==='Pendente';});
   var tbody=document.getElementById('body-pend');if(!tbody)return;
   tbody.innerHTML=pends.length?pends.map(function(p){
-    return'<tr><td style="color:var(--acc);font-weight:700">'+p.num+'</td><td>'+p.data+'</td><td>'+(p.cli||'—')+'</td><td style="color:var(--gn);font-weight:600">R$&nbsp;'+((p.total||p.tot||0).toFixed(2).replace('.',','))+'</td><td><span class="badge bpend">Pendente</span></td><td><button class="bedit" onclick="carregaPed('+p.num+');showPg(\'pedido\')">Abrir</button></td></tr>';
-  }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--mt);padding:18px">🎉 Sem pendências!</td></tr>';
+    return'<tr><td style="color:var(--acc);font-weight:700">'+p.num+'</td><td>'+p.data+'</td><td>'+(p.cli||'â€”')+'</td><td style="color:var(--gn);font-weight:600">R$&nbsp;'+((p.total||p.tot||0).toFixed(2).replace('.',','))+'</td><td><span class="badge bpend">Pendente</span></td><td><button class="bedit" onclick="carregaPed('+p.num+');showPg(\'pedido\')">Abrir</button></td></tr>';
+  }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--mt);padding:18px">ðŸŽ‰ Sem pendÃªncias!</td></tr>';
 }
 function renderFin(){
   var r=document.getElementById('body-rec');if(r)r.innerHTML='<tr><td>20/03/2026</td><td>GLOBO RESIS</td><td style="color:var(--gn);font-weight:600">R$&nbsp;105,00</td><td><span class="badge bpend">Em aberto</span></td></tr><tr><td>22/03/2026</td><td>MOURA MATRI</td><td style="color:var(--gn);font-weight:600">R$&nbsp;4.590,00</td><td><span class="badge bpend">Em aberto</span></td></tr>';
   var p2=document.getElementById('body-pag');if(p2)p2.innerHTML='<tr><td>18/03/2026</td><td>Fornecedor ABC</td><td style="color:var(--rd);font-weight:600">R$&nbsp;1.200,00</td><td><span class="badge bpend">Em aberto</span></td></tr>';
-  var e=document.getElementById('body-ent');if(e)e.innerHTML='<tr><td>13/03/2026</td><td>Venda #6954 — FAAL COMERC</td><td style="color:var(--gn);font-weight:600">R$&nbsp;550,00</td></tr><tr><td>13/03/2026</td><td>Venda #6955 — GLOBO RESIS</td><td style="color:var(--gn);font-weight:600">R$&nbsp;105,00</td></tr>';
+  var e=document.getElementById('body-ent');if(e)e.innerHTML='<tr><td>13/03/2026</td><td>Venda #6954 â€” FAAL COMERC</td><td style="color:var(--gn);font-weight:600">R$&nbsp;550,00</td></tr><tr><td>13/03/2026</td><td>Venda #6955 â€” GLOBO RESIS</td><td style="color:var(--gn);font-weight:600">R$&nbsp;105,00</td></tr>';
   var s=document.getElementById('body-sai');if(s)s.innerHTML='<tr><td>13/03/2026</td><td>Pagamento fornecedor</td><td style="color:var(--rd);font-weight:600">R$&nbsp;800,00</td></tr>';
 }
 function renderCx(){
-  var c=document.getElementById('body-cx');if(c)c.innerHTML='<tr><td>09:15</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6947 — MOURA MATRI</td><td style="color:var(--gn);font-weight:600">R$&nbsp;4.590,00</td></tr><tr><td>10:30</td><td><span class="badge bcanc2">Saída</span></td><td>Pagamento fornecedor</td><td style="color:var(--rd);font-weight:600">R$&nbsp;2.300,00</td></tr><tr><td>11:46</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6954 — FAAL COMERC</td><td style="color:var(--gn);font-weight:600">R$&nbsp;550,00</td></tr><tr><td>13:10</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6955 — GLOBO RESIS</td><td style="color:var(--gn);font-weight:600">R$&nbsp;105,00</td></tr>';
+  var c=document.getElementById('body-cx');if(c)c.innerHTML='<tr><td>09:15</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6947 â€” MOURA MATRI</td><td style="color:var(--gn);font-weight:600">R$&nbsp;4.590,00</td></tr><tr><td>10:30</td><td><span class="badge bcanc2">SaÃ­da</span></td><td>Pagamento fornecedor</td><td style="color:var(--rd);font-weight:600">R$&nbsp;2.300,00</td></tr><tr><td>11:46</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6954 â€” FAAL COMERC</td><td style="color:var(--gn);font-weight:600">R$&nbsp;550,00</td></tr><tr><td>13:10</td><td><span class="badge bok">Entrada</span></td><td>Receb. pedido #6955 â€” GLOBO RESIS</td><td style="color:var(--gn);font-weight:600">R$&nbsp;105,00</td></tr>';
 }
-// ===== USUÁRIOS =====
+// ===== USUÃRIOS =====
 var editUserLogin=null;
 function isAdmin(){return usuarioAtual&&usuarioAtual.perfil==='Administrador';}
 var PAGES=['dash','pedido','clientes','produtos','relatorio','pendencias','financeiro','caixa','nf','historico','usuarios','busca','impressao'];
@@ -443,7 +602,7 @@ function showPg(p){
     if(p==='pendencias'&&typeof renderPend==='function') renderPend();
     if(p==='historico'&&typeof renderHist==='function') renderHist();
     if(p==='usuarios'){
-      if(!isAdmin()){ if(typeof wip==='function') wip('Gerenciar Usuários — Acesso restrito a Administradores'); return; }
+      if(!isAdmin()){ if(typeof wip==='function') wip('Gerenciar UsuÃ¡rios â€” Acesso restrito a Administradores'); return; }
       if(typeof renderUsuarios==='function') renderUsuarios();
     }
     if(p==='busca'){
@@ -463,9 +622,9 @@ function renderUsuarios(){
     var statusBadge=u.ativo?'<span class="badge bok">Ativo</span>':'<span class="badge bcanc2">Inativo</span>';
     var perfilColor=u.perfil==='Administrador'?'rgba(13,110,253,.1);color:#0D6EFD':'rgba(25,135,84,.1);color:#198754';
     var perfilBadge='<span style="font-size:9px;padding:2px 8px;border-radius:10px;font-weight:600;background:'+perfilColor+'">'+u.perfil+'</span>';
-    var acoes='<button class="bedit" onclick="editarUsuario(\''+u.login+'\')">✏ Editar</button>';
-    if(!isMe){acoes+=' <button class="bdel" onclick="toggleUserStatus(\''+u.login+'\')">'+( u.ativo?'🔴 Inativar':'🟢 Ativar')+'</button>';}
-    else{acoes+=' <span style="font-size:9px;background:var(--acc-light);color:var(--acc);padding:2px 8px;border-radius:8px;font-weight:600">você</span>';}
+    var acoes='<button class="bedit" onclick="editarUsuario(\''+u.login+'\')">âœ Editar</button>';
+    if(!isMe){acoes+=' <button class="bdel" onclick="toggleUserStatus(\''+u.login+'\')">'+( u.ativo?'ðŸ”´ Inativar':'ðŸŸ¢ Ativar')+'</button>';}
+    else{acoes+=' <span style="font-size:9px;background:var(--acc-light);color:var(--acc);padding:2px 8px;border-radius:8px;font-weight:600">vocÃª</span>';}
     return'<tr>'
       +'<td><strong style="color:var(--acc)">'+u.login+'</strong></td>'
       +'<td>'+u.nome+'</td>'
@@ -478,8 +637,8 @@ function renderUsuarios(){
 }
 function novoUsuario(){
   editUserLogin=null;
-  document.getElementById('user-form-title').textContent='Novo Usuário';
-  document.getElementById('user-save-btn').textContent='💾 Salvar Usuário';
+  document.getElementById('user-form-title').textContent='Novo UsuÃ¡rio';
+  document.getElementById('user-save-btn').textContent='ðŸ’¾ Salvar UsuÃ¡rio';
   ['u-nome','u-login','u-pw','u-pw2'].forEach(function(id){sv(id,'');});
   sv('u-perfil','Operador');sv('u-ativo','true');
   document.getElementById('user-form-panel').style.display='block';
@@ -489,7 +648,7 @@ function editarUsuario(login){
   var u=USERS.find(function(x){return x.login===login;});if(!u)return;
   editUserLogin=login;
   document.getElementById('user-form-title').textContent='Editando: '+u.nome;
-  document.getElementById('user-save-btn').textContent='💾 Atualizar Usuário';
+  document.getElementById('user-save-btn').textContent='ðŸ’¾ Atualizar UsuÃ¡rio';
   sv('u-nome',u.nome);sv('u-login',u.login);sv('u-perfil',u.perfil);
   sv('u-ativo',String(u.ativo));sv('u-pw','');sv('u-pw2','');
   document.getElementById('u-login').setAttribute('readonly','true');
@@ -501,17 +660,17 @@ function salvarUsuario(){
   var pw=gv('u-pw'),pw2=gv('u-pw2');
   if(!nome){alert('Preencha o Nome.');return;}
   if(!editUserLogin&&!login){alert('Preencha o Login.');return;}
-  if(!editUserLogin&&USERS.find(function(x){return x.login===login;})){alert('Este login já está em uso.');return;}
+  if(!editUserLogin&&USERS.find(function(x){return x.login===login;})){alert('Este login jÃ¡ estÃ¡ em uso.');return;}
   if(pw&&pw.length<4){alert('Senha deve ter ao menos 4 caracteres.');return;}
-  if(pw&&pw!==pw2){alert('Confirmação de senha não confere.');return;}
+  if(pw&&pw!==pw2){alert('ConfirmaÃ§Ã£o de senha nÃ£o confere.');return;}
   if(editUserLogin){
     var idx=USERS.findIndex(function(x){return x.login===editUserLogin;});
     if(idx>-1){USERS[idx].nome=nome;USERS[idx].perfil=gv('u-perfil');USERS[idx].ativo=gv('u-ativo')==='true';if(pw)USERS[idx].pw=pw;}
-    logH('Usuário','Usuário '+nome+' atualizado');showToast('✅ Usuário atualizado!','ok',3000);
+    logH('UsuÃ¡rio','UsuÃ¡rio '+nome+' atualizado');showToast('âœ… UsuÃ¡rio atualizado!','ok',3000);
   }else{
-    if(!pw){alert('Preencha a senha para o novo usuário.');return;}
+    if(!pw){alert('Preencha a senha para o novo usuÃ¡rio.');return;}
     USERS.push({nome:nome,login:login,pw:pw,perfil:gv('u-perfil'),ativo:true});
-    logH('Usuário','Novo usuário criado: '+nome+' ('+login+')');showToast('✅ Usuário '+nome+' criado!','ok',3000);
+    logH('UsuÃ¡rio','Novo usuÃ¡rio criado: '+nome+' ('+login+')');showToast('âœ… UsuÃ¡rio '+nome+' criado!','ok',3000);
   }
   editUserLogin=null;renderUsuarios();
 
@@ -519,8 +678,8 @@ function salvarUsuario(){
 }
 function toggleUserStatus(login){
   var u=USERS.find(function(x){return x.login===login;});if(!u)return;
-  if(!confirm((u.ativo?'Inativar':'Ativar')+' usuário '+u.nome+'?'))return;
-  u.ativo=!u.ativo;logH('Usuário','Usuário '+u.nome+' '+(u.ativo?'ativado':'inativado'));renderUsuarios();
+  if(!confirm((u.ativo?'Inativar':'Ativar')+' usuÃ¡rio '+u.nome+'?'))return;
+  u.ativo=!u.ativo;logH('UsuÃ¡rio','UsuÃ¡rio '+u.nome+' '+(u.ativo?'ativado':'inativado'));renderUsuarios();
 
   salvarDB();
 }
@@ -532,7 +691,7 @@ function renderHist(){
   }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--mt);padding:18px">Nenhuma atividade registrada.</td></tr>';
 }
 
-// ===== DATE PICKER CALENDÁRIO =====
+// ===== DATE PICKER CALENDÃRIO =====
 var CAL={instances:{},viewMode:'days',viewY:0,viewM:0,activeId:null,pairId:null};
 var MONTHS_LONG=['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var MONTHS_SHORT=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -783,9 +942,9 @@ var _searchTab='ped';
 // ===== FRETE CONDICIONAL =====
 
 
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // PESQUISA GERAL
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 var _stab = 'ped';
 
 function setSearchTab(tab){
@@ -854,7 +1013,7 @@ function execSearch(){
         + '<td style="color:var(--acc);font-weight:700">'+x.cod+'</td>'
         + '<td>'+x.nome+'</td><td>'+x.cnpj+'</td>'
         + '<td>'+x.cidade+'/'+x.estado+'</td>'
-        + '<td><span style="font-size:9px;background:var(--gnbg);color:var(--gn);padding:1px 6px;border-radius:8px;font-weight:600">'+(x.regime||'—')+'</span></td>'
+        + '<td><span style="font-size:9px;background:var(--gnbg);color:var(--gn);padding:1px 6px;border-radius:8px;font-weight:600">'+(x.regime||'â€”')+'</span></td>'
         + '<td style="white-space:nowrap">'
         + '<button class="bedit" onclick="selCliFromSearch('+x.cod+')">Selecionar</button> '
         + '<button class="bedit" onclick="editarClienteByCod('+x.cod+');closeM(\x27m-search\x27)">Editar</button>'
@@ -880,9 +1039,9 @@ function execSearch(){
     else res.forEach(function(p){
       html += '<tr>'
         + '<td style="color:var(--acc);font-weight:700">'+p.cod+'</td>'
-        + '<td>'+(p.codCli||'—')+'</td>'
+        + '<td>'+(p.codCli||'â€”')+'</td>'
         + '<td title="'+p.desc+'">'+p.desc.substring(0,32)+(p.desc.length>32?'...':'')+'</td>'
-        + '<td>'+p.ncm+'</td><td>'+(p.grupo||'—')+'</td><td>'+p.vista+'</td>'
+        + '<td>'+p.ncm+'</td><td>'+(p.grupo||'â€”')+'</td><td>'+p.vista+'</td>'
         + '<td><button class="bedit" data-cod="'+p.cod+'" onclick="editProdBusca(this)">Editar</button></td>'
         + '</tr>';
     });
@@ -908,14 +1067,14 @@ function selCliFromSearch(cod){
   var x = DB.cli.find(function(c){ return c.cod===cod; });
   if(!x) return;
   var pcl = document.getElementById('pcl');
-  if(pcl) pcl.textContent = x.cod + ' — ' + x.nome;
+  if(pcl) pcl.textContent = x.cod + ' â€” ' + x.nome;
   closeM('m-search');
   showPg('pedido');
 }
 
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // AUTOCOMPLETE DE PRODUTO NO PEDIDO
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 var _ddHi = -1;
 
 function prodSearch(q){
@@ -974,12 +1133,12 @@ function selectProdDD(cod){
   var dd  = document.getElementById('prod-dropdown');
   var prv = document.getElementById('prod-selected-preview');
   var pnm = document.getElementById('prod-selected-name');
-  if(inp) inp.value = p.cod + ' — ' + p.desc.substring(0,50);
+  if(inp) inp.value = p.cod + ' â€” ' + p.desc.substring(0,50);
   if(hid) hid.value = p.cod;
   if(dd)  dd.style.display = 'none';
   if(prv) prv.style.display = 'block';
-  if(pnm) pnm.textContent  = p.cod + ' — ' + p.desc + (p.codCli?' [Cli: '+p.codCli+']':'');
-  // Auto-preenche valor unitário
+  if(pnm) pnm.textContent  = p.cod + ' â€” ' + p.desc + (p.codCli?' [Cli: '+p.codCli+']':'');
+  // Auto-preenche valor unitÃ¡rio
   var vu = document.getElementById('ped-vu');
   if(vu && p.vista){
     var n = parseFloat(p.vista.replace(/[R$\s.]/g,'').replace(',','.'));
@@ -1005,9 +1164,9 @@ document.addEventListener('click', function(e){
   if(dd && s && !s.parentNode.contains(e.target)) dd.style.display='none';
 });
 
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 // FRETE CONDICIONAL
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 function toggleTranspField(val){
   var lbl = document.getElementById('c-transp-lbl');
   var inp = document.getElementById('c-transp-pad');
@@ -1025,9 +1184,9 @@ function abrirPedidoDaBusca(btn){
 }
 
 
-// ═══════════════════════════════════════════════════════
-// PÁGINA DE BUSCA GERAL
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// PÃGINA DE BUSCA GERAL
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 var _buscaTab = 'ped';
 
 function setBuscaTab(tab){
@@ -1037,7 +1196,7 @@ function setBuscaTab(tab){
     var btn = document.getElementById('btab-'+t);
     if(btn) btn.classList.toggle('on', t===tab);
   });
-  // Mostrar/ocultar painéis de filtro
+  // Mostrar/ocultar painÃ©is de filtro
   var hasPed  = (tab==='ped'||tab==='all');
   var hasCli  = (tab==='cli'||tab==='all');
   var hasProd = (tab==='prod'||tab==='all');
@@ -1153,7 +1312,7 @@ function renderBuscaResults(resPed, resCli, resProd, tab){
 
   if((tab==='ped'||tab==='all') && resPed.length){
     html += '<div style="padding:8px 14px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Pedidos ('+resPed.length+')</div>';
-    html += '<table class="tbl"><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Resp.</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody>';
+    html += '<table class="tbl"><thead><tr><th>NÂº</th><th>Data</th><th>Cliente</th><th>Resp.</th><th>Total</th><th>Status</th><th>AÃ§Ã£o</th></tr></thead><tbody>';
     resPed.forEach(function(p){
       var sb = p.status==='Confirmado'?'bok':p.status==='Cancelado'?'bcanc2':'bpend';
       html += '<tr>'
@@ -1171,13 +1330,13 @@ function renderBuscaResults(resPed, resCli, resProd, tab){
 
   if((tab==='cli'||tab==='all') && resCli.length){
     html += '<div style="padding:8px 14px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Clientes ('+resCli.length+')</div>';
-    html += '<table class="tbl"><thead><tr><th>Cód.</th><th>Nome</th><th>CNPJ</th><th>Cidade/UF</th><th>Regime</th><th>Limite</th><th>Ação</th></tr></thead><tbody>';
+    html += '<table class="tbl"><thead><tr><th>CÃ³d.</th><th>Nome</th><th>CNPJ</th><th>Cidade/UF</th><th>Regime</th><th>Limite</th><th>AÃ§Ã£o</th></tr></thead><tbody>';
     resCli.forEach(function(x){
       html += '<tr>'
         + '<td style="color:var(--acc);font-weight:700">'+x.cod+'</td>'
         + '<td>'+x.nome+'</td><td>'+x.cnpj+'</td>'
         + '<td>'+x.cidade+'/'+x.estado+'</td>'
-        + '<td><span style="font-size:9px;background:var(--gnbg);color:var(--gn);padding:1px 6px;border-radius:8px;font-weight:600">'+(x.regime||'—')+'</span></td>'
+        + '<td><span style="font-size:9px;background:var(--gnbg);color:var(--gn);padding:1px 6px;border-radius:8px;font-weight:600">'+(x.regime||'â€”')+'</span></td>'
         + '<td>'+x.limite+'</td>'
         + '<td style="white-space:nowrap">'
         + '<td style="white-space:nowrap"><button class="bedit" data-cod="'+x.cod+'" onclick="editCliDaBusca(this)">Editar</button> <button class="bedit" data-cod="'+x.cod+'" onclick="selCliPedBusca(this)">Selec. Pedido</button></td>'
@@ -1189,13 +1348,13 @@ function renderBuscaResults(resPed, resCli, resProd, tab){
 
   if((tab==='prod'||tab==='all') && resProd.length){
     html += '<div style="padding:8px 14px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Produtos ('+resProd.length+')</div>';
-    html += '<table class="tbl"><thead><tr><th>Cód.</th><th>Cód.Cli</th><th>Descrição</th><th>NCM</th><th>Grupo</th><th>V.Vista</th><th>Estoque</th><th>Ação</th></tr></thead><tbody>';
+    html += '<table class="tbl"><thead><tr><th>CÃ³d.</th><th>CÃ³d.Cli</th><th>DescriÃ§Ã£o</th><th>NCM</th><th>Grupo</th><th>V.Vista</th><th>Estoque</th><th>AÃ§Ã£o</th></tr></thead><tbody>';
     resProd.forEach(function(p){
       html += '<tr>'
         + '<td style="color:var(--acc);font-weight:700">'+p.cod+'</td>'
-        + '<td>'+(p.codCli||'—')+'</td>'
+        + '<td>'+(p.codCli||'â€”')+'</td>'
         + '<td title="'+p.desc+'">'+p.desc.substring(0,36)+(p.desc.length>36?'...':'')+'</td>'
-        + '<td>'+p.ncm+'</td><td>'+(p.grupo||'—')+'</td>'
+        + '<td>'+p.ncm+'</td><td>'+(p.grupo||'â€”')+'</td>'
         + '<td style="color:var(--gn);font-weight:600">'+p.vista+'</td>'
         + '<td>'+p.estq+'</td>'
         + '<td><button class="bedit" data-cod="'+p.cod+'" onclick="editProdBusca(this)">Editar</button></td>'
@@ -1235,14 +1394,14 @@ function selCliDaBusca(cod){
   var x = DB.cli.find(function(c){ return c.cod===cod; });
   if(!x) return;
   var pcl = document.getElementById('pcl');
-  if(pcl) pcl.textContent = x.cod + ' — ' + x.nome;
+  if(pcl) pcl.textContent = x.cod + ' â€” ' + x.nome;
   showPg('pedido');
   alert('Cliente '+x.nome+' selecionado no pedido!');
 }
 
-// ═══════════════════════════════════════════════════════
-// IMPRESSÃO DE PEDIDO — PÁGINA COMPLETA
-// ═══════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// IMPRESSÃƒO DE PEDIDO â€” PÃGINA COMPLETA
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 var _impTipo = 'ped';
 var _impPedNum = null;
 
@@ -1259,7 +1418,7 @@ function setImpTipo(tipo){
 function gerarImpressao(num, tipo){
   _impPedNum = num;
   _impTipo   = tipo || 'ped';
-  // Atualizar título
+  // Atualizar tÃ­tulo
   var t = document.getElementById('imp-num-title');
   if(t) t.textContent = num;
   // Resetar tabs
@@ -1279,23 +1438,23 @@ function renderImpressao(num, tipo){
   // Buscar dados do pedido
   var all = lastPeds.concat(DB.ped);
   var ped = all.find(function(p){ return p.num===num; });
-  var cliNome = ped ? (ped.cliFull||ped.cli||'—') : '—';
+  var cliNome = ped ? (ped.cliFull||ped.cli||'â€”') : 'â€”';
   var cliCod  = cliNome.split(' ')[0];
   var cliObj  = DB.cli.find(function(x){ return String(x.cod)===String(cliCod); });
   var resp    = ped ? (ped.resp||'Claudete') : 'Claudete';
-  var data    = ped ? (ped.data||'—') : '—';
-  var hora    = ped ? (ped.hora||'—') : '—';
+  var data    = ped ? (ped.data||'â€”') : 'â€”';
+  var hora    = ped ? (ped.hora||'â€”') : 'â€”';
   var total   = ped ? (ped.total||ped.tot||0) : 0;
   var itens   = pI; // itens atuais do pedido em tela
 
-  // Endereço cliente
+  // EndereÃ§o cliente
   var endCli  = '';
   if(cliObj){
     endCli = (cliObj.tipoLog?cliObj.tipoLog+' ':'') + (cliObj.log||'')
            + (cliObj.num?', '+cliObj.num:'')
-           + (cliObj.comp?' — '+cliObj.comp:'')
-           + '\n' + (cliObj.bairro||'') + ' — ' + (cliObj.cidade||'') + '/' + (cliObj.estado||'')
-           + (cliObj.cep?' — CEP: '+cliObj.cep:'');
+           + (cliObj.comp?' â€” '+cliObj.comp:'')
+           + '\n' + (cliObj.bairro||'') + ' â€” ' + (cliObj.cidade||'') + '/' + (cliObj.estado||'')
+           + (cliObj.cep?' â€” CEP: '+cliObj.cep:'');
   }
 
   var HTML = '';
@@ -1304,24 +1463,24 @@ function renderImpressao(num, tipo){
     var comVal = (tipo==='ped');
     HTML = '<div style="max-width:700px;margin:0 auto;font-family:Arial,sans-serif;font-size:12px;color:#000">'
 
-    // Cabeçalho
+    // CabeÃ§alho
     + '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">'
     +   '<div>'
     +     '<div style="font-size:16px;font-weight:700;letter-spacing:-0.5px">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
-    +     '<div style="font-size:10px;color:#555">CNPJ: 54.746.625/0001-26 &nbsp;|&nbsp; São Paulo — SP</div>'
+    +     '<div style="font-size:10px;color:#555">CNPJ: 54.746.625/0001-26 &nbsp;|&nbsp; SÃ£o Paulo â€” SP</div>'
     +   '</div>'
     +   '<div style="text-align:right">'
-    +     '<div style="font-size:20px;font-weight:700;color:#0D6EFD">Pedido Nº ' + num + '</div>'
-    +     '<div style="font-size:10px;color:#555">' + (tipo==='fab'?'VIA FÁBRICA — SEM VALORES':'VIA FORNECEDOR — COM VALORES') + '</div>'
+    +     '<div style="font-size:20px;font-weight:700;color:#0D6EFD">Pedido NÂº ' + num + '</div>'
+    +     '<div style="font-size:10px;color:#555">' + (tipo==='fab'?'VIA FÃBRICA â€” SEM VALORES':'VIA FORNECEDOR â€” COM VALORES') + '</div>'
     +   '</div>'
     + '</div>'
 
     // Dados do pedido
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;background:#f5f5f5;padding:8px;border-radius:6px">'
     +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Criado em</span><br><strong style="font-size:11px">'+(ped&&ped.criadoEm?ped.criadoEm:data+' '+hora)+'</strong><br><span style="font-size:8px;color:#aaa">Data e hora exatos</span></div>'
-    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Entrega prevista</span><br><strong style="font-size:13px;color:#059669">'+(ped&&ped.dataEntrega?ped.dataEntrega:'—')+'</strong></div>'
-    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Responsável</span><br><strong>'+resp+'</strong></div>'
-    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Pagamento</span><br><strong>'+(pgI?pgI.f+' '+pgI.p:'À Vista')+'</strong></div>'
+    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Entrega prevista</span><br><strong style="font-size:13px;color:#059669">'+(ped&&ped.dataEntrega?ped.dataEntrega:'â€”')+'</strong></div>'
+    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">ResponsÃ¡vel</span><br><strong>'+resp+'</strong></div>'
+    +   '<div><span style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px">Pagamento</span><br><strong>'+(pgI?pgI.f+' '+pgI.p:'Ã€ Vista')+'</strong></div>'
     + '</div>'
 
     // Cliente
@@ -1335,9 +1494,9 @@ function renderImpressao(num, tipo){
     // Tabela de itens
     + '<table style="width:100%;border-collapse:collapse;margin-bottom:10px">'
     + '<thead><tr style="background:#0D6EFD;color:#fff">'
-    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">Nº</th>'
-    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">Cód.</th>'
-    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">Descrição</th>'
+    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">NÂº</th>'
+    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">CÃ³d.</th>'
+    +   '<th style="padding:6px 8px;text-align:left;font-size:10px">DescriÃ§Ã£o</th>'
     +   '<th style="padding:6px 8px;text-align:center;font-size:10px">NCM</th>'
     +   '<th style="padding:6px 8px;text-align:center;font-size:10px">Qtde</th>'
     +   '<th style="padding:6px 8px;text-align:center;font-size:10px">Un.</th>'
@@ -1372,10 +1531,10 @@ function renderImpressao(num, tipo){
         + '</div>';
     }
 
-    // Rodapé
+    // RodapÃ©
     HTML += '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #ddd;padding-top:12px">'
       + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do cliente</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Data: ___/___/______</div></div>'
-      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsável</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Henrique Gerenciamento Empresarial</div></div>'
+      + '<div><div style="font-size:9px;color:#888;margin-bottom:20px">Assinatura do responsÃ¡vel</div><div style="border-top:1px solid #000;padding-top:4px;font-size:9px;color:#888">Henrique Gerenciamento Empresarial</div></div>'
       + '</div>'
       + '<div style="margin-top:8px;text-align:center;font-size:9px;color:#aaa">Gerado por Henrique V2.777 SGE &nbsp;|&nbsp; Impresso em: '+timestampCompleto()+'</div>'
       + '</div>';
@@ -1385,33 +1544,33 @@ function renderImpressao(num, tipo){
     if(cliObj){
       if(cliObj.endOpt==='nao'&&cliObj.log2){
         end1=(cliObj.tipoLog2?cliObj.tipoLog2+' ':'')+cliObj.log2+(cliObj.num2?', '+cliObj.num2:'');
-        end2=(cliObj.bairro2||'')+' — '+(cliObj.cidade2||'')+'/'+( cliObj.estado2||'')+(cliObj.cep2?' — CEP: '+cliObj.cep2:'');
+        end2=(cliObj.bairro2||'')+' â€” '+(cliObj.cidade2||'')+'/'+( cliObj.estado2||'')+(cliObj.cep2?' â€” CEP: '+cliObj.cep2:'');
       } else {
         end1=(cliObj.tipoLog?cliObj.tipoLog+' ':'')+cliObj.log+(cliObj.num?', '+cliObj.num:'');
-        end2=(cliObj.bairro||'')+' — '+(cliObj.cidade||'')+'/'+(cliObj.estado||'')+(cliObj.cep?' — CEP: '+cliObj.cep:'');
+        end2=(cliObj.bairro||'')+' â€” '+(cliObj.cidade||'')+'/'+(cliObj.estado||'')+(cliObj.cep?' â€” CEP: '+cliObj.cep:'');
       }
     }
     HTML = '<div style="max-width:400px;margin:0 auto;border:2px solid #000;padding:16px;font-family:Arial,sans-serif">'
-      + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px;border-bottom:1px dashed #ccc;padding-bottom:4px">DESTINATÁRIO</div>'
+      + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px;border-bottom:1px dashed #ccc;padding-bottom:4px">DESTINATÃRIO</div>'
       + '<div style="font-size:14px;font-weight:700;margin-bottom:4px">'+cliNome+'</div>'
-      + '<div style="font-size:11px">'+( end1||'Endereço não cadastrado' )+'</div>'
+      + '<div style="font-size:11px">'+( end1||'EndereÃ§o nÃ£o cadastrado' )+'</div>'
       + '<div style="font-size:11px">'+( end2||'' )+'</div>'
-      + '<div style="margin:10px 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;text-align:center;font-size:10px;font-weight:700">PEDIDO Nº '+num+'</div>'
+      + '<div style="margin:10px 0;border-top:1px solid #000;border-bottom:1px solid #000;padding:6px 0;text-align:center;font-size:10px;font-weight:700">PEDIDO NÂº '+num+'</div>'
       + '<div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:6px">REMETENTE</div>'
       + '<div style="font-size:12px;font-weight:700">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
-      + '<div style="font-size:10px">São Paulo — SP &nbsp;|&nbsp; CNPJ: 54.746.625/0001-26</div>'
+      + '<div style="font-size:10px">SÃ£o Paulo â€” SP &nbsp;|&nbsp; CNPJ: 54.746.625/0001-26</div>'
       + '</div>';
 
   } else if(tipo==='decl'){
     HTML = '<div style="max-width:600px;margin:0 auto;font-family:Arial,sans-serif;font-size:11px">'
-      + '<div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:8px">DECLARAÇÃO DE CONTEÚDO</div>'
+      + '<div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:8px">DECLARAÃ‡ÃƒO DE CONTEÃšDO</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
-      +   '<div><strong>Remetente:</strong> HENRIQUE GERENCIAMENTO EMPRESARIAL<br>CNPJ: 54.746.625/0001-26 — São Paulo/SP</div>'
-      +   '<div><strong>Destinatário:</strong> '+cliNome+'<br>'+(endCli?endCli.replace(/\n/g,'<br>'):'Endereço não cadastrado')+'</div>'
+      +   '<div><strong>Remetente:</strong> HENRIQUE GERENCIAMENTO EMPRESARIAL<br>CNPJ: 54.746.625/0001-26 â€” SÃ£o Paulo/SP</div>'
+      +   '<div><strong>DestinatÃ¡rio:</strong> '+cliNome+'<br>'+(endCli?endCli.replace(/\n/g,'<br>'):'EndereÃ§o nÃ£o cadastrado')+'</div>'
       + '</div>'
-      + '<div style="margin-bottom:8px"><strong>Pedido Nº:</strong> '+num+' &nbsp;|&nbsp; <strong>Data:</strong> '+data+'</div>'
+      + '<div style="margin-bottom:8px"><strong>Pedido NÂº:</strong> '+num+' &nbsp;|&nbsp; <strong>Data:</strong> '+data+'</div>'
       + '<table style="width:100%;border-collapse:collapse;margin-bottom:12px">'
-      + '<thead><tr style="background:#f0f0f0"><th style="border:1px solid #ccc;padding:5px;text-align:left">Item</th><th style="border:1px solid #ccc;padding:5px">Descrição</th><th style="border:1px solid #ccc;padding:5px">Qtde</th><th style="border:1px solid #ccc;padding:5px">Un.</th></tr></thead><tbody>';
+      + '<thead><tr style="background:#f0f0f0"><th style="border:1px solid #ccc;padding:5px;text-align:left">Item</th><th style="border:1px solid #ccc;padding:5px">DescriÃ§Ã£o</th><th style="border:1px solid #ccc;padding:5px">Qtde</th><th style="border:1px solid #ccc;padding:5px">Un.</th></tr></thead><tbody>';
     if(itens.length){
       itens.forEach(function(item,i){
         HTML += '<tr><td style="border:1px solid #ccc;padding:5px;text-align:center">'+(i+1)+'</td>'
@@ -1424,7 +1583,7 @@ function renderImpressao(num, tipo){
       HTML += '<tr><td colspan="4" style="border:1px solid #ccc;padding:8px;text-align:center;color:#888">Nenhum item</td></tr>';
     }
     HTML += '</tbody></table>'
-      + '<div style="margin-top:16px">Declaro que as informações acima são verdadeiras.</div>'
+      + '<div style="margin-top:16px">Declaro que as informaÃ§Ãµes acima sÃ£o verdadeiras.</div>'
       + '<div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px">'
       +   '<div><div style="border-top:1px solid #000;margin-top:20px;padding-top:4px;font-size:10px">Assinatura / Carimbo</div></div>'
       +   '<div><div style="border-top:1px solid #000;margin-top:20px;padding-top:4px;font-size:10px">Data: ___/___/______</div></div>'
@@ -1433,7 +1592,7 @@ function renderImpressao(num, tipo){
   } else if(tipo==='com'){
     HTML = '<div style="max-width:400px;margin:0 auto;font-family:Arial,sans-serif;font-size:11px">'
       + '<div style="text-align:center;font-size:15px;font-weight:700;margin-bottom:8px">COMANDA</div>'
-      + '<div style="margin-bottom:6px"><strong>Pedido Nº '+num+'</strong> &nbsp;|&nbsp; '+data+' '+hora+'</div>'
+      + '<div style="margin-bottom:6px"><strong>Pedido NÂº '+num+'</strong> &nbsp;|&nbsp; '+data+' '+hora+'</div>'
       + '<div style="margin-bottom:8px">Cliente: <strong>'+cliNome+'</strong></div>'
       + '<div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:6px 0;margin-bottom:8px">';
     if(itens.length){
@@ -1479,7 +1638,7 @@ function editProdBusca(btn){
 
 
 function editarClienteByCod(cod){
-  // Alias para compatibilidade — chama editarClientePorId
+  // Alias para compatibilidade â€” chama editarClientePorId
   editarClientePorId(cod);
 }
 
@@ -1489,7 +1648,7 @@ function editItem(btn){
   var item=pI[i];if(!item)return;
   var nq=prompt('Quantidade (atual: '+item.qtd+'):',item.qtd);
   if(nq===null)return;
-  var nv=prompt('Valor unitário (atual: '+item.vu.toFixed(2).replace('.',',')+'):',item.vu.toFixed(2).replace('.',','));
+  var nv=prompt('Valor unitÃ¡rio (atual: '+item.vu.toFixed(2).replace('.',',')+'):',item.vu.toFixed(2).replace('.',','));
   if(nv===null)return;
   item.qtd=Math.max(1,parseInt(nq)||item.qtd);
   item.vu=parseFloat(nv.replace(',','.'))||item.vu;
@@ -1515,4 +1674,7 @@ function pickMemoColor(el){
     d.style.borderColor=d.getAttribute('data-col')===col?'rgba(0,0,0,.5)':'transparent';
   });
 }
+
+
+
 
