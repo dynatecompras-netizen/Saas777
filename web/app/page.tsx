@@ -96,6 +96,8 @@ export default function Home() {
   const [savingProduto, setSavingProduto] = useState(false)
   const [savingPedido, setSavingPedido] = useState(false)
   const [clienteFotoFile, setClienteFotoFile] = useState<File | null>(null)
+  const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false)
+  const [deliveryDate, setDeliveryDate] = useState("")
 
   const fetchTable = async <T extends { id: number | string }>(table: string) => {
     const response = await fetch(`/api/${table}`)
@@ -359,6 +361,8 @@ export default function Home() {
   }
 
   const addItemToPedido = () => {
+    console.log("addItemToPedido called", { selectedProductForOrder, itemQuantity, itemPrice })
+    
     if (!selectedProductForOrder) {
       console.error("Selecione um produto.")
       return
@@ -378,10 +382,11 @@ export default function Home() {
       qtd: itemQuantity,
       vu: itemPrice || (selectedProductForOrder.preco || 0),
       tot: itemQuantity * (itemPrice || (selectedProductForOrder.preco || 0)),
-      ncm: "", // Could be added to product schema later
-      un: "UN" // Could be added to product schema later
+      ncm: "",
+      un: "UN"
     }
 
+    console.log("Adding item:", newItem)
     setPedidoItems([...pedidoItems, newItem])
     setSelectedProductForOrder(null)
     setProductSearchTerm("")
@@ -793,6 +798,20 @@ export default function Home() {
                     placeholder="Status"
                     className="w-full rounded border border-slate-300 px-3 py-2"
                   />
+                  
+                  <button
+                    type="button"
+                    onClick={() => setIsDeliveryModalOpen(true)}
+                    className="w-full rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
+                  >
+                    📅 Definir Data de Entrega
+                  </button>
+                  {deliveryDate && (
+                    <div className="text-sm text-slate-600">
+                      Data de entrega: <strong>{deliveryDate}</strong>
+                    </div>
+                  )}
+                  
                   <textarea
                     value={pedidoForm.observacao ?? ""}
                     onChange={(event) => setPedidoForm({ ...pedidoForm, observacao: event.target.value })}
@@ -831,6 +850,119 @@ export default function Home() {
           </section>
         </div>
       </div>
+
+      {isDeliveryModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="rounded-lg bg-white p-6 shadow-lg max-w-sm w-full mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">📅 Data de Entrega</h3>
+              <button
+                type="button"
+                onClick={() => setIsDeliveryModalOpen(false)}
+                className="text-gray-500 hover:text-gray-700 text-xl"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Data de Entrega
+                </label>
+                <input
+                  type="date"
+                  value={deliveryDate}
+                  onChange={(e) => setDeliveryDate(e.target.value)}
+                  className="w-full rounded border border-slate-300 px-3 py-2"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Atalhos de Prazo
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 5)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                  >
+                    5 dias úteis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 7)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                  >
+                    7 dias úteis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 10)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                  >
+                    10 dias úteis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 15)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                  >
+                    15 dias úteis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 30)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-3 py-2 text-sm col-span-2 hover:bg-slate-300"
+                  >
+                    30 dias
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsDeliveryModalOpen(false)}
+                  className="flex-1 rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsDeliveryModalOpen(false)
+                  }}
+                  className="flex-1 rounded bg-green-500 px-4 py-2 text-white hover:bg-green-600"
+                >
+                  ✅ Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
