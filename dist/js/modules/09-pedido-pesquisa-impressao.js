@@ -357,70 +357,17 @@ function getCurrentOrderForPrint(type){
     total: total
   };
 }
-function generateOrderHTML(order,type){
-  var isShipping = type==='shipping';
-  var rows = '';
-  if(Array.isArray(order.products) && order.products.length){
-    order.products.forEach(function(product,index){
-      rows += '<tr>'
-        + '<td style="text-align:center">'+(index+1)+'</td>'
-        + '<td>'+escapeHtml(product.name)+'</td>'
-        + '<td style="text-align:center">'+escapeHtml(product.quantity)+'</td>'
-        + '<td style="text-align:right">'+formatCurrency(product.price)+'</td>'
-        + '<td style="text-align:right">'+formatCurrency(product.subtotal)+'</td>'
-        + '</tr>';
-    });
-  } else {
-    rows = '<tr><td colspan="5" style="text-align:center;color:#666;padding:16px">Nenhum produto adicionado.</td></tr>';
+const LOGO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='; // Placeholder - replace with actual base64 logo
+
+function handlePrint(order, type) {
+  if (!order || !Array.isArray(order.products) || !order.products.length) {
+    alert('Adicione ao menos um item ao pedido.');
+    return;
   }
-  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pedido '+escapeHtml(order.id)+'</title>'
-    + '<style>html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,sans-serif;}body{padding:18mm;}'
-    + '*,*::before,*::after{box-sizing:border-box;}h1{margin:0 0 6px;font-size:18px;}h2{margin:0 0 4px;font-size:14px;}p{margin:0;}'
-    + '.header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px;}'
-    + '.company{max-width:58%;}'
-    + '.company .name{font-size:18px;font-weight:700;margin-bottom:4px;}'
-    + '.company .info{font-size:11px;line-height:1.5;color:#444;}'
-    + '.meta{min-width:180px;text-align:right;font-size:12px;line-height:1.6;}'
-    + '.meta strong{display:block;color:#222;margin-bottom:4px;font-weight:600;}'
-    + '.section{margin-bottom:18px;}'
-    + '.section-title{font-size:11px;text-transform:uppercase;color:#555;letter-spacing:.08em;margin-bottom:10px;}'
-    + '.box{border:1px solid #ddd;border-radius:10px;background:#fafafa;padding:14px;}'
-    + 'table{width:100%;border-collapse:collapse;font-size:12px;}'
-    + 'th,td{padding:10px 8px;border:1px solid #ddd;}'
-    + 'th{background:#0d6efd;color:#fff;text-align:left;font-weight:600;}'
-    + '.right{text-align:right;}'
-    + '.footer{display:flex;justify-content:flex-end;margin-top:18px;font-size:14px;font-weight:700;}'
-    + '.shipping-block{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}'
-    + '.shipping-block .item{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;}'
-    + '.shipping-block .item strong{display:block;margin-bottom:6px;font-size:11px;color:#444;}'
-    + '.notes{min-height:60px;border:1px dashed #ccc;border-radius:8px;padding:10px;font-size:12px;line-height:1.5;background:#fff;color:#222;white-space:pre-wrap;}'
-    + '@page{size:A4;margin:16mm;}@media print{body{padding:0;} .no-print{display:none;}}</style>'
-    + '</head><body>'
-    + '<div class="header"><div class="company">'
-    + '<div class="name">HENRIQUE GERENCIAMENTO EMPRESARIAL</div>'
-    + '<div class="info">CNPJ: 54.746.625/0001-26<br>SÃ£o Paulo â€” SP</div>'
-    + '</div><div class="meta">'
-    + '<strong>Pedido</strong><span>'+escapeHtml(order.id)+'</span>'
-    + '<strong>Cliente</strong><span>'+escapeHtml(order.clientName)+'</span>'
-    + '<strong>Data</strong><span>'+escapeHtml(order.date)+'</span>'
-    + (isShipping?'<strong>Entrega</strong><span>'+escapeHtml(order.deliveryDate||'â€”')+'</span>':'')
-    + '</div></div>'
-    + '<div class="section"><div class="section-title">Produtos</div>'
-    + '<div class="box"><table><thead><tr><th style="width:5%;">#</th><th>Produto</th><th style="width:12%;text-align:center">Quantidade</th>'
-    + '<th style="width:16%;text-align:right">PreÃ§o</th><th style="width:16%;text-align:right">Subtotal</th></tr></thead><tbody>'
-    + rows + '</tbody></table></div></div>'
-    + (isShipping?'<div class="section"><div class="section-title">Envio</div>'
-    + '<div class="box shipping-block"><div class="item"><strong>Transporte</strong><div>'+escapeHtml(order.transportType || 'NÃ£o informado')+'</div></div>'
-    + '<div class="item"><strong>Entrega prevista</strong><div>'+escapeHtml(order.deliveryDate || 'â€”')+'</div></div>'
-    + '<div class="item" style="grid-column:1 / -1"><strong>Notas adicionais</strong><div class="notes">'+escapeHtml(order.notes || 'â€”')+'</div></div>'
-    + '</div></div>':'')
-    + '<div class="footer">Total do pedido: '+formatCurrency(order.total||0)+'</div>'
-    + '</body></html>';
-}
-function openPrintWindow(html){
-  var printWindow = window.open('', '_blank');
-  if(!printWindow){
-    alert('NÃ£o foi possÃ­vel abrir a janela de impressÃ£o. Desative bloqueadores de pop-up.');
+  const html = generateOrderHTML(order, type);
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    alert('Não foi possível abrir a janela de impressão. Desative bloqueadores de pop-up.');
     return;
   }
   printWindow.document.write(html);
@@ -428,57 +375,275 @@ function openPrintWindow(html){
   printWindow.focus();
   printWindow.print();
 }
-function downloadOrderPDF(order,type){
-  if(!window.jspdf && !window.jsPDF){
-    console.warn('jsPDF nÃ£o disponÃ­vel.');
-    return false;
-  }
-  var PDF = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : window.jsPDF;
-  if(!PDF){
-    console.warn('Construtor jsPDF nÃ£o encontrado.');
-    return false;
-  }
-  var doc = new PDF({ unit:'mm', format:'a4' });
-  var y = 14;
-  doc.setFontSize(14); doc.text('HENRIQUE GERENCIAMENTO EMPRESARIAL', 14, y); y += 8;
-  doc.setFontSize(10); doc.text('Pedido: ' + order.id, 14, y); doc.text('Cliente: ' + order.clientName, 110, y); y += 6;
-  doc.text('Data: ' + order.date, 14, y);
-  if(type==='shipping'){ doc.text('Entrega: ' + (order.deliveryDate || 'â€”'), 110, y); }
-  y += 10;
-  doc.setFontSize(9); doc.text('Produtos', 14, y); y += 6;
-  if(Array.isArray(order.products) && order.products.length){
-    doc.setFontSize(8);
-    doc.text('NÂº', 14, y); doc.text('Produto', 24, y); doc.text('Qtde', 120, y); doc.text('PreÃ§o', 140, y); doc.text('Subtotal', 170, y); y += 5;
-    order.products.forEach(function(product,index){
-      if(y > 275){ doc.addPage(); y = 14; }
-      doc.text(String(index+1), 14, y);
-      doc.text(String(product.name), 24, y);
-      doc.text(String(product.quantity), 120, y);
-      doc.text(formatCurrency(product.price), 140, y);
-      doc.text(formatCurrency(product.subtotal), 170, y);
-      y += 6;
-    });
-  } else {
-    doc.text('Nenhum produto adicionado.', 14, y); y += 8;
-  }
-  if(type==='shipping'){
-    y += 6;
-    doc.text('Transporte: ' + (order.transportType || 'NÃ£o informado'), 14, y); y += 6;
-    doc.text('Entrega prevista: ' + (order.deliveryDate || 'â€”'), 14, y); y += 6;
-    doc.text('Notas: ' + (order.notes || 'â€”'), 14, y); y += 8;
-  }
-  y += 8;
-  doc.setFontSize(11); doc.text('Total do pedido: ' + formatCurrency(order.total || 0), 14, y);
-  doc.save('pedido-' + String(order.id || 'sem-numero') + '.pdf');
-  return true;
+
+function generateOrderHTML(order, type) {
+  const isOffice = type === 'office';
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>${isOffice ? 'Pedido Comercial' : 'Ordem de Produção'} ${order.id || ''}</title>
+  <style>${getStyles()}</style>
+</head>
+<body>
+  <div class="page-break">
+    ${generateHeader(order)}
+    ${generateInfo(order, isOffice)}
+    ${generateProducts(order, isOffice)}
+    ${isOffice ? generateTotal(order) : generateChecklist()}
+    ${generateQR(order)}
+  </div>
+</body>
+</html>`;
 }
-function handlePrint(order,type){
-  if(!order || !Array.isArray(order.products) || !order.products.length){
-    alert('Adicione ao menos um item ao pedido.');
+
+function generateHeader(order) {
+  return `
+    <div class="header">
+      <div class="logo-section">
+        <img src="${LOGO_BASE64}" alt="Logo" class="logo">
+        <div class="company-info">
+          <h1>HENRIQUE GERENCIAMENTO EMPRESARIAL</h1>
+          <p>CNPJ: 54.746.625/0001-26</p>
+        </div>
+      </div>
+      <div class="doc-type">
+        <h2>${order.type === 'office' ? 'PEDIDO COMERCIAL' : 'ORDEM DE PRODUÇÃO'}</h2>
+      </div>
+    </div>
+  `;
+}
+
+function generateInfo(order, isOffice) {
+  const info = [
+    { label: 'PEDIDO', value: order.id || '—' },
+    { label: 'DATA', value: formatDate(order.date) },
+    { label: 'ENTREGA', value: formatDate(order.deliveryDate) }
+  ];
+
+  if (isOffice) {
+    info.push(
+      { label: 'CLIENTE', value: order.clientName || '—' },
+      { label: 'PAGAMENTO', value: order.paymentInfo || '—' },
+      { label: 'TRANSPORTE', value: order.transport || '—' }
+    );
+  } else {
+    info.push(
+      { label: 'RESPONSÁVEL', value: order.responsible || '—' },
+      { label: 'CLIENTE', value: order.clientName || '—' },
+      { label: 'TRANSPORTE', value: order.transport || '—' }
+    );
+  }
+
+  return `
+    <div class="info-grid">
+      ${info.map(item => `
+        <div class="info-item">
+          <span class="label">${item.label}</span>
+          <span class="value">${item.value}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function generateProducts(order, isOffice) {
+  const products = Array.isArray(order.products) ? order.products : [];
+  if (!products.length) {
+    return '<div class="no-products">Nenhum produto adicionado.</div>';
+  }
+
+  let tableHtml = `
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th>ITEM</th>
+          <th>DESCRIÇÃO</th>
+          <th>QTDE</th>
+          ${isOffice ? '<th>V.UNIT.</th><th>TOTAL</th>' : '<th>VOL</th>'}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  products.forEach((product, index) => {
+    const quantity = product.quantity || product.qtd || 0;
+    const volume = product.vol || product.volume || '—';
+    const price = parseFloat(product.price || 0);
+    const total = parseFloat(product.total || (quantity * price));
+
+    tableHtml += `
+      <tr>
+        <td class="center">${index + 1}</td>
+        <td>${product.name || (product.prod && product.prod.desc) || '—'}</td>
+        <td class="center">${quantity}</td>
+        ${isOffice ? `<td class="right">${formatCurrency(price)}</td><td class="right">${formatCurrency(total)}</td>` : `<td class="center">${volume}</td>`}
+      </tr>
+    `;
+
+    if (product.technicalDetails || product.details) {
+      tableHtml += generateTech(product, isOffice);
+    }
+  });
+
+  tableHtml += '</tbody></table>';
+  return tableHtml;
+}
+
+function generateTech(p, isOffice) {
+  const details = p.technicalDetails || p.details || {};
+  const fields = ['fio', 'roInicial', 'roFinal', 'pino', 'espessura', 'observacoes'];
+  const labels = { fio: 'FIO', roInicial: 'R.O. INICIAL', roFinal: 'R.O. FINAL', pino: 'PINO', espessura: 'ESPESSURA', observacoes: 'OBSERVAÇÕES' };
+
+  const techDetails = fields
+    .filter(field => details[field] !== undefined && details[field] !== null && details[field] !== '')
+    .map(field => `<div class="tech-item"><span>${labels[field]}:</span> ${details[field]}</div>`)
+    .join('');
+
+  if (!techDetails) return '';
+
+  return `<tr class="tech-row"><td colspan="${isOffice ? 5 : 4}" class="tech-details">${techDetails}</td></tr>`;
+}
+
+function generateTotal(order) {
+  return `<div class="total-section">TOTAL: ${formatCurrency(order.total || 0)}</div>`;
+}
+
+function generateChecklist() {
+  const items = ['PRODUÇÃO', 'ENGENHARIA', 'QUALIDADE', 'LOGÍSTICA', 'APROVAÇÃO', 'LIBERAÇÃO'];
+  return `
+    <div class="checklist">
+      <h3>RESPONSÁVEIS</h3>
+      ${items.map(item => `
+        <label class="check-item">
+          <input type="checkbox" class="checkbox">
+          <span>${item}</span>
+        </label>
+      `).join('')}
+    </div>
+  `;
+}
+
+function generateQR(order) {
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(`Pedido: ${order.id || ''} - Cliente: ${order.clientName || ''}`)}`;
+  return `<div class="qr-section"><img src="${qrUrl}" alt="QR Code" class="qr-code"></div>`;
+}
+
+function getStyles() {
+  return `
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.4; color: #000; background: #fff; padding: 20px; }
+    .page-break { page-break-inside: avoid; }
+    @page { size: A4; margin: 15mm; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+    .logo-section { display: flex; align-items: center; }
+    .logo { width: 60px; height: 60px; margin-right: 15px; }
+    .company-info h1 { font-size: 16px; font-weight: bold; text-transform: uppercase; }
+    .company-info p { font-size: 10px; }
+    .doc-type h2 { font-size: 14px; font-weight: bold; text-align: right; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .info-item { border: 1px solid #000; padding: 8px; text-align: center; }
+    .label { display: block; font-size: 8px; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; }
+    .value { font-size: 12px; font-weight: bold; }
+
+    .products-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .products-table th, .products-table td { border: 1px solid #000; padding: 6px; }
+    .products-table th { background: #f0f0f0; font-weight: bold; text-transform: uppercase; font-size: 10px; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .tech-row { background: #f9f9f9; }
+    .tech-details { padding: 8px; font-size: 10px; }
+    .tech-item { display: inline-block; margin-right: 15px; margin-bottom: 5px; }
+    .tech-item span { font-weight: bold; }
+
+    .total-section { text-align: right; font-size: 14px; font-weight: bold; border: 2px solid #000; padding: 10px; background: #f0f0f0; margin-bottom: 20px; }
+
+    .checklist { margin-bottom: 20px; }
+    .checklist h3 { font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #000; padding-bottom: 5px; }
+    .check-item { display: flex; align-items: center; margin-bottom: 8px; }
+    .checkbox { margin-right: 8px; width: 12px; height: 12px; border: 1px solid #000; }
+
+    .qr-section { text-align: right; margin-top: 20px; }
+    .qr-code { width: 80px; height: 80px; }
+
+    .no-products { text-align: center; padding: 20px; font-style: italic; }
+
+    @media print {
+      body { padding: 0; }
+      .page-break { page-break-before: always; }
+    }
+  `;
+}
+
+function formatCurrency(v) {
+  return 'R$ ' + (parseFloat(v) || 0).toFixed(2).replace('.', ',');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const date = new Date(d);
+  return date.toLocaleDateString('pt-BR');
+}
+
+function downloadPDF(order, type) {
+  if (!window.jspdf && !window.jsPDF) {
+    alert('jsPDF não disponível. Instale a biblioteca jsPDF.');
     return;
   }
-  var html = generateOrderHTML(order,type);
-  openPrintWindow(html);
+  const PDF = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : window.jsPDF;
+  const doc = new PDF({ unit: 'mm', format: 'a4' });
+
+  // Header
+  doc.setFontSize(16);
+  doc.text('HENRIQUE GERENCIAMENTO EMPRESARIAL', 20, 20);
+  doc.setFontSize(12);
+  doc.text(type === 'office' ? 'PEDIDO COMERCIAL' : 'ORDEM DE PRODUÇÃO', 20, 30);
+
+  // Info
+  doc.setFontSize(10);
+  let y = 45;
+  doc.text(`Pedido: ${order.id || '—'}`, 20, y);
+  doc.text(`Data: ${formatDate(order.date)}`, 100, y);
+  y += 10;
+  doc.text(`Cliente: ${order.clientName || '—'}`, 20, y);
+  doc.text(`Entrega: ${formatDate(order.deliveryDate)}`, 100, y);
+  y += 15;
+
+  // Products
+  doc.setFontSize(11);
+  doc.text('PRODUTOS', 20, y);
+  y += 10;
+
+  const products = Array.isArray(order.products) ? order.products : [];
+  if (products.length) {
+    doc.setFontSize(9);
+    products.forEach((product, index) => {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(`${index + 1}. ${product.name || '—'}`, 20, y);
+      doc.text(`Qtde: ${product.quantity || 0}`, 150, y);
+      if (type === 'office') {
+        doc.text(`Preço: ${formatCurrency(product.price || 0)}`, 20, y + 5);
+        doc.text(`Total: ${formatCurrency(product.total || 0)}`, 150, y + 5);
+        y += 10;
+      } else {
+        y += 8;
+      }
+    });
+  }
+
+  // Total for office
+  if (type === 'office') {
+    y += 10;
+    doc.setFontSize(12);
+    doc.text(`TOTAL: ${formatCurrency(order.total || 0)}`, 150, y);
+  }
+
+  doc.save(`${type === 'office' ? 'pedido' : 'ordem'}-${order.id || 'sem-numero'}.pdf`);
 }
 
 function mkHdr(tipo){
@@ -487,7 +652,7 @@ function mkHdr(tipo){
 }
 function imprP(m){
   if(!pI.length){alert('Adicione ao menos um item ao pedido.');return;}
-  var type = m==='F' ? 'standard' : 'shipping';
+  var type = m==='F' ? 'factory' : 'office';
   var order = getCurrentOrderForPrint(type);
   handlePrint(order,type);
 }

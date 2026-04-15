@@ -23,6 +23,16 @@ const pedidoSchema = z.object({
   total: z.number().min(0, "Total deve ser positivo").optional(),
   status: z.string().optional(),
   observacao: z.string().optional(),
+  itens: z.number().optional(),
+  itensData: z.array(z.object({
+    cod: z.string(),
+    desc: z.string(),
+    qtd: z.number(),
+    vu: z.number(),
+    tot: z.number(),
+    ncm: z.string().optional(),
+    un: z.string().optional()
+  })).optional()
 })
 
 interface Cliente {
@@ -40,12 +50,24 @@ interface Produto {
   descricao?: string
 }
 
+interface PedidoItem {
+  cod: string
+  desc: string
+  qtd: number
+  vu: number
+  tot: number
+  ncm?: string
+  un?: string
+}
+
 interface Pedido {
   id: number | string
   clienteId: number | string
   total?: number
   status?: string
   observacao?: string
+  itens?: number
+  itensData?: PedidoItem[]
 }
 
 function createErrorMessage(error: unknown) {
@@ -65,6 +87,11 @@ export default function Home() {
   const [clienteForm, setClienteForm] = useState<Partial<Cliente>>({})
   const [produtoForm, setProdutoForm] = useState<Partial<Produto>>({})
   const [pedidoForm, setPedidoForm] = useState<Partial<Pedido>>({})
+  const [pedidoItems, setPedidoItems] = useState<PedidoItem[]>([])
+  const [selectedProductForOrder, setSelectedProductForOrder] = useState<Produto | null>(null)
+  const [productSearchTerm, setProductSearchTerm] = useState("")
+  const [itemQuantity, setItemQuantity] = useState(1)
+  const [itemPrice, setItemPrice] = useState(0)
   const [savingCliente, setSavingCliente] = useState(false)
   const [savingProduto, setSavingProduto] = useState(false)
   const [savingPedido, setSavingPedido] = useState(false)
@@ -121,6 +148,11 @@ export default function Home() {
       setClienteForm({})
       setProdutoForm({})
       setPedidoForm({})
+      setPedidoItems([])
+      setSelectedProductForOrder(null)
+      setProductSearchTerm("")
+      setItemQuantity(1)
+      setItemPrice(0)
     } catch (error) {
       console.error("Error loading data:", error)
       console.error("Não foi possível carregar os dados. Verifique a conexão com o Supabase.")
@@ -200,12 +232,20 @@ export default function Home() {
   }
 
   const savePedido = async () => {
+    if (!pedidoItems.length) {
+      console.error("Adicione ao menos um item ao pedido.")
+      return
+    }
+
     setSavingPedido(true)
 
     try {
+      const total = pedidoItems.reduce((sum, item) => sum + item.tot, 0)
       const validated = pedidoSchema.parse({
         ...pedidoForm,
-        total: pedidoForm.total ? Number(pedidoForm.total) : undefined
+        total: total,
+        itens: pedidoItems.length,
+        itensData: pedidoItems
       })
       if (selectedPedido && selectedPedido.id) {
         await updateItem("pedidos", selectedPedido.id, validated)
@@ -300,6 +340,7 @@ export default function Home() {
       status: pedido.status,
       observacao: pedido.observacao
     })
+    setPedidoItems(pedido.itensData || [])
   }
 
   const clearForms = () => {
@@ -309,12 +350,93 @@ export default function Home() {
     setClienteForm({})
     setProdutoForm({})
     setPedidoForm({})
+    setPedidoItems([])
+    setSelectedProductForOrder(null)
+    setProductSearchTerm("")
+    setItemQuantity(1)
+    setItemPrice(0)
     setClienteFotoFile(null)
   }
 
-  useEffect(() => {
-    loadData()
-  }, [])
+  const addItemToPedido = () => {
+    if (!selectedProductForOrder) {
+      console.error("Selecione um produto.")
+      return
+    }
+    if (itemQuantity <= 0) {
+      console.error("Quantidade deve ser maior que zero.")
+      return
+    }
+    if (itemPrice < 0) {
+      console.error("Preço deve ser positivo.")
+      return
+    }
+
+    const newItem: PedidoItem = {
+      cod: String(selectedProductForOrder.id),
+      desc: selectedProductForOrder.nome,
+      qtd: itemQuantity,
+      vu: itemPrice || (selectedProductForOrder.preco || 0),
+      tot: itemQuantity * (itemPrice || (selectedProductForOrder.preco || 0)),
+      ncm: "", // Could be added to product schema later
+      un: "UN" // Could be added to product schema later
+    }
+
+    setPedidoItems([...pedidoItems, newItem])
+    setSelectedProductForOrder(null)
+    setProductSearchTerm("")
+    setItemQuantity(1)
+    setItemPrice(0)
+  }
+
+  const removeItemFromPedido = (index: number) => {
+    setPedidoItems(pedidoItems.filter((_, i) => i !== index))
+  }
+
+  const filteredProducts = produtos.filter(prod =>
+    prod.nome.toLowerCase().includes(productSearchTerm.toLowerCase())
+  )
+
+  const mapPedidoToPrintFormat = (pedido: Pedido, clientes: Cliente[]) => {
+    const cliente = clientes.find(c => c.id === pedido.clienteId);
+    const mappedProducts = (pedido.itensData || []).map(item => ({
+      name: item.desc,
+      quantity: item.qtd,
+      price: item.vu,
+      total: item.tot
+    }));
+
+    return {
+      id: pedido.id,
+      clientName: cliente?.nome || 'Cliente não informado',
+      clientCode: cliente?.id?.toString() || '',
+      date: new Date().toLocaleDateString('pt-BR'),
+      deliveryDate: '',
+      paymentInfo: '',
+      transport: '',
+      total: pedido.total || 0,
+      products: mappedProducts
+    };
+  };
+
+  const handlePrintPedido = (pedido: Pedido, type: 'factory' | 'office') => {
+    if (!pedido.itensData || !pedido.itensData.length) {
+      alert('Este pedido não possui itens para imprimir.');
+      return;
+    }
+
+    const printData = mapPedidoToPrintFormat(pedido, clientes);
+    console.log('Dados para impressão:', printData);
+
+    // Para integração com o sistema de impressão existente
+    // Como estamos em Next.js, vamos tentar acessar as funções globais
+    if (typeof window !== 'undefined' && (window as any).handlePrint) {
+      (window as any).handlePrint(printData, type);
+    } else {
+      console.error('Sistema de impressão não disponível');
+      alert('Erro: Sistema de impressão não carregado. Certifique-se de que os arquivos do sistema antigo estão disponíveis.');
+    }
+  };
 
   return (
     <div className="p-4">
@@ -422,6 +544,7 @@ export default function Home() {
                   <div>
                     <p className="font-medium">Pedido #{ped.id}</p>
                     <p className="text-sm text-slate-600">{clientes.find((c: Cliente) => c.id === ped.clienteId)?.nome || "Cliente não informado"}</p>
+                    <p className="text-sm text-slate-600">{ped.itens || 0} itens - Total: R$ {(ped.total || 0).toFixed(2)}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -430,6 +553,22 @@ export default function Home() {
                       className="rounded bg-violet-500 px-3 py-1 text-sm text-white hover:bg-violet-600"
                     >
                       Editar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePrintPedido(ped, 'factory')}
+                      className="rounded bg-blue-500 px-3 py-1 text-sm text-white hover:bg-blue-600"
+                      title="Imprimir Ordem de Produção"
+                    >
+                      🖨 Fábrica
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePrintPedido(ped, 'office')}
+                      className="rounded bg-green-500 px-3 py-1 text-sm text-white hover:bg-green-600"
+                      title="Imprimir Pedido Comercial"
+                    >
+                      🖨 Escritório
                     </button>
                     <button
                       type="button"
@@ -562,14 +701,92 @@ export default function Home() {
                       <option key={cli.id} value={cli.id}>{cli.nome}</option>
                     ))}
                   </select>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={pedidoForm.total ?? ""}
-                    onChange={(event) => setPedidoForm({ ...pedidoForm, total: event.target.value ? Number(event.target.value) : undefined })}
-                    placeholder="Total"
-                    className="w-full rounded border border-slate-300 px-3 py-2"
-                  />
+
+                  <div>
+                    <h4 className="text-md font-medium mb-2">Adicionar Produto</h4>
+                    <div className="space-y-2">
+                      <input
+                        value={productSearchTerm}
+                        onChange={(event) => setProductSearchTerm(event.target.value)}
+                        placeholder="Buscar produto..."
+                        className="w-full rounded border border-slate-300 px-3 py-2"
+                      />
+                      {productSearchTerm && (
+                        <div className="max-h-32 overflow-y-auto border border-slate-300 rounded">
+                          {filteredProducts.map((prod: Produto) => (
+                            <div
+                              key={prod.id}
+                              onClick={() => {
+                                setSelectedProductForOrder(prod)
+                                setItemPrice(prod.preco || 0)
+                                setProductSearchTerm(prod.nome)
+                              }}
+                              className="px-3 py-2 hover:bg-slate-100 cursor-pointer"
+                            >
+                              {prod.nome} {prod.preco ? `- R$ ${prod.preco}` : ""}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {selectedProductForOrder && (
+                        <div className="flex gap-2">
+                          <input
+                            type="number"
+                            min="1"
+                            value={itemQuantity}
+                            onChange={(event) => setItemQuantity(Number(event.target.value))}
+                            placeholder="Qtd"
+                            className="w-20 rounded border border-slate-300 px-3 py-2"
+                          />
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={itemPrice}
+                            onChange={(event) => setItemPrice(Number(event.target.value))}
+                            placeholder="Preço"
+                            className="flex-1 rounded border border-slate-300 px-3 py-2"
+                          />
+                          <button
+                            type="button"
+                            onClick={addItemToPedido}
+                            className="rounded bg-green-500 px-4 py-2 text-white hover:bg-green-600"
+                          >
+                            Adicionar
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="text-md font-medium mb-2">Itens do Pedido ({pedidoItems.length})</h4>
+                    {pedidoItems.length > 0 && (
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {pedidoItems.map((item, index) => (
+                          <div key={index} className="flex justify-between items-center p-2 border border-slate-200 rounded">
+                            <div>
+                              <div className="font-medium">{item.desc}</div>
+                              <div className="text-sm text-slate-600">
+                                Qtd: {item.qtd} × R$ {item.vu.toFixed(2)} = R$ {item.tot.toFixed(2)}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeItemFromPedido(index)}
+                              className="text-red-500 hover:text-red-700"
+                            >
+                              Remover
+                            </button>
+                          </div>
+                        ))}
+                        <div className="font-bold text-right">
+                          Total: R$ {pedidoItems.reduce((sum, item) => sum + item.tot, 0).toFixed(2)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <input
                     value={pedidoForm.status ?? ""}
                     onChange={(event) => setPedidoForm({ ...pedidoForm, status: event.target.value })}
@@ -587,7 +804,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={savePedido}
-                      disabled={savingPedido}
+                      disabled={savingPedido || !pedidoItems.length}
                       className="rounded bg-violet-500 px-4 py-2 text-white hover:bg-violet-600 disabled:opacity-50"
                     >
                       {savingPedido ? "Salvando..." : selectedPedido ? "Atualizar Pedido" : "Criar Pedido"}
@@ -597,6 +814,11 @@ export default function Home() {
                       onClick={() => {
                         setSelectedPedido(null)
                         setPedidoForm({})
+                        setPedidoItems([])
+                        setSelectedProductForOrder(null)
+                        setProductSearchTerm("")
+                        setItemQuantity(1)
+                        setItemPrice(0)
                       }}
                       className="rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
                     >

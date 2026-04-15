@@ -35,6 +35,7 @@ export default function RootLayout({
       <body className="h-full">
         {children}
         {/* <Toaster position="top-right" /> */}
+        <script src="/dist/js/modules/09-pedido-pesquisa-impressao.js" defer></script>
       </body>
     </html>
   );

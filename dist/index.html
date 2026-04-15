@@ -54,7 +54,7 @@
   </div>
   <div class="tmid">
     <div class="talert" id="btn-atraso" onclick="abrirModalAtraso()" style="display:none">⚠ <span id="atraso-count">0</span> Pedido(s) em Atraso!</div>
-    <span class="tdate" id="tdate">13/03/2026</span>
+    <span class="tdate" id="tdate">Carregando...</span>
   </div>
   <div class="tright">
     <div class="tcompany"><strong>HENRIQUE GERENCIAMENTO EMPRESARIAL</strong>54.746.625/0001-26 · Acesso: 2075</div>
@@ -976,6 +976,92 @@
     <script src="js/modules/15-modal-entrega.js"></script>
     <script src="js/modules/16-api-cnpj-cep.js"></script>
     <script src="js/modules/17-atraso-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      // Initialize Supabase
+      const supabaseUrl = 'https://rlltuoklldbhenxwjtkf.supabase.co';
+      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsbHR1b2tsbGRiaGVueHdqdGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MDUwOTUsImV4cCI6MjA5MTM4MTA5NX0.1n_5sa3NudHWC97pAlC44z3b7OW-3ZcPh_leS7nTA7Y';
+      const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+      
+      // Function to sync data from Supabase to local DB
+      async function syncFromSupabase() {
+        try {
+          // Load products from Supabase
+          const { data: produtos, error: prodError } = await supabase
+            .from('produtos')
+            .select('*');
+          
+          if (!prodError && produtos) {
+            DB.prod = produtos.map(p => ({
+              cod: String(p.id),
+              desc: p.nome,
+              vista: p.preco ? 'R$ ' + p.preco.toFixed(2).replace('.', ',') : '',
+              ncm: p.ncm || '',
+              codCli: '',
+              cfop: '',
+              un: 'UN',
+              estq: '0,000',
+              marca: '',
+              prazo: '',
+              custo: '',
+              grupo: ''
+            }));
+          }
+          
+          // Load clients from Supabase
+          const { data: clientes, error: cliError } = await supabase
+            .from('clientes')
+            .select('*');
+            
+          if (!cliError && clientes) {
+            DB.cli = clientes.map(c => ({
+              cod: c.id,
+              nome: c.nome,
+              cnpj: '',
+              email: c.email || '',
+              tel: c.telefone || '',
+              end: '',
+              cidade: '',
+              estado: '',
+              cep: '',
+              regime: '',
+              limite: '0,00'
+            }));
+          }
+          
+          // Load orders from Supabase
+          const { data: pedidos, error: pedError } = await supabase
+            .from('pedidos')
+            .select('*');
+            
+          if (!pedError && pedidos) {
+            DB.ped = pedidos.map(p => ({
+              num: p.id,
+              data: new Date().toLocaleDateString('pt-BR'),
+              hora: new Date().toLocaleTimeString('pt-BR'),
+              cli: clientes.find(c => c.id === p.clienteId)?.nome || 'Cliente não encontrado',
+              resp: 'Usuário',
+              itens: p.itens || 0,
+              tot: p.total || 0,
+              status: p.status || 'Pendente',
+              dataEntrega: '',
+              criadoEm: new Date().toISOString().split('T')[0],
+              itensData: p.itensData || []
+            }));
+          }
+          
+          console.log('Dados sincronizados do Supabase');
+        } catch (error) {
+          console.error('Erro ao sincronizar dados:', error);
+        }
+      }
+      
+      // Call sync when page loads
+      window.addEventListener('load', function() {
+        // Wait a bit for other scripts to load
+        setTimeout(syncFromSupabase, 1000);
+      });
+    </script>
 <div id="toast"></div>
 <div class="mov" id="m-entrega">
   <div class="mbox" style="width:360px">
