@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Henrique Gerenciamento Empresarial</title>
+<title>V. Dravek Gerenciamento Empresarial</title>
 <link rel="stylesheet" href="css/main.css"/>
 </head>
 <body class="mode-light" data-accent="blue">
@@ -12,14 +12,14 @@
 <div id="ls">
   <div class="lcard">
     <div class="licon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-    <div class="ltitle">Henrique</div>
+    <div class="ltitle">V. Dravek</div>
     <div class="lver">Gerenciamento Empresarial</div>
-    <div class="lsub">Sistema de Gestão Empresarial<br>HENRIQUE GERENCIAMENTO EMPRESARIAL</div>
+    <div class="lsub">Sistema de Gestão Empresarial<br>V. DRAVEK GERENCIAMENTO EMPRESARIAL</div>
     <div id="lclock" style="font-size:13px;font-weight:700;color:#0D6EFD;letter-spacing:1px;margin-bottom:1.5rem;font-variant-numeric:tabular-nums">00:00:00</div>
     <div class="lfield-outer">
       <label>Usuário</label>
       <div class="lfield-row" id="lu-row">
-        <span class="lfield-ico" id="lu-ico">👤</span>
+        <span class="lfield-ico" id="lu-ico">👀👤</span>
         <input type="text" id="lu" placeholder="Digite seu usuário" autocomplete="off"
           onfocus="document.getElementById('lu-row').classList.add('focused')"
           onblur="if(!this.value)document.getElementById('lu-row').classList.remove('focused')"/>
@@ -28,7 +28,7 @@
     <div class="lfield-outer">
       <label>Senha</label>
       <div class="lfield-row" id="lp-row">
-        <span class="lfield-ico" id="lp-ico">🔒</span>
+        <span class="lfield-ico" id="lp-ico">🔐🫣</span>
         <input type="password" id="lp" placeholder="Digite sua senha"
           onfocus="document.getElementById('lp-row').classList.add('focused')"
           onblur="if(!this.value)document.getElementById('lp-row').classList.remove('focused')"/>
@@ -217,11 +217,14 @@
   <div class="mgrid">
     <label>Forma</label><select id="pf" onchange="togglePaymentFields()"><option>À Vista</option><option>Boleto</option><option>Pix</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>Transferência</option><option>Cheque</option></select>
     <label id="pp-label">Parcelas</label><select id="pp"><option>1x</option><option>2x</option><option>3x</option><option>4x</option><option>6x</option><option>10x</option><option>12x</option></select>
-    <label id="ddl-label" style="display:none">DDL</label><input type="text" id="ddl" placeholder="Ex: 28" style="display:none"/>
-    <div id="ddl-suggestions" style="display:none;grid-column:span 2;margin-top:5px">
-      <button type="button" onclick="setDDL('28')">28 DDL</button>
-      <button type="button" onclick="setDDL('28, 35')">28, 35 DDL</button>
-      <button type="button" onclick="setDDL('28, 35, 42')">28, 35, 42 DDL</button>
+    <label id="ddl-label" style="display:none;font-weight:700;color:var(--acc)">💰 DDL (Dias para Pagamento)</label>
+    <div style="display:none;grid-column:span 2" id="ddl-container">
+      <input type="text" id="ddl" placeholder="Ex: 28, 35, 42" style="padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none;margin-bottom:8px"/>
+      <div id="ddl-suggestions" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+        <button type="button" class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setDDL('28')">28 DDL</button>
+        <button type="button" class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setDDL('28, 35')">28, 35 DDL</button>
+        <button type="button" class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setDDL('28, 35, 42')">28, 35, 42 DDL</button>
+      </div>
     </div>
     <label>Vencimento</label><input type="text" id="pv" placeholder="dd/mm/aaaa"/>
     <label>Desconto %</label><input type="text" id="pd" value="0,00"/>
@@ -232,9 +235,31 @@
 </div></div>
 
 <div class="moverlay" id="m-obs"><div class="mbox"><button class="mclose" onclick="closeM('m-obs')">×</button>
-  <div class="mtitle">📝 Observações do Pedido (SHIFT+Q)</div>
+  <div class="mtitle">📝 Observações & Data de Entrega (SHIFT+Q)</div>
   <div class="mgrid">
+    <label>Nº do Cliente</label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" id="obs-cli" placeholder="Código do cliente" readonly style="flex:1;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none"/>
+      <button type="button" onclick="(function(){var s=document.getElementById('edit-cli-search'); if(s) s.value=''; filtrarClientesEdit(); openM('m-edit-cli');})()" style="padding:6px 10px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;cursor:pointer;font-size:11px;font-weight:600">Editar</button>
+    </div>
+    
     <label>Nota interna</label><textarea id="on" placeholder="Informações internas..." style="min-height:50px"></textarea>
+    
+    <label style="margin-top:12px;font-weight:700;color:var(--acc)">📅 Data de Entrega</label>
+    <div style="position:relative">
+      <input type="text" id="m-entrega-data" placeholder="dd/mm/aaaa" readonly style="cursor:pointer;width:100%;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none"/>
+      <div id="cal-pop-m-entrega-data" class="cal-popup"></div>
+    </div>
+    
+    <label>Atalhos de Prazo</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(5)">5 dias úteis</button>
+      <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(7)">7 dias úteis</button>
+      <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(10)">10 dias úteis</button>
+      <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(15)">15 dias úteis</button>
+      <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(30)">30 dias</button>
+    </div>
+    
     <label>Tipo de frete</label><select id="of"><option>CIF (remetente paga)</option><option>FOB (destinatário paga)</option><option>Terceiros</option><option>Sem frete</option><option>Correio</option><option>Entrega</option><option>Retirada</option></select>
     <label>Transportadora</label><input type="text" id="ot" placeholder="Nome da transportadora" oninput="toggleCarrierPhone()"/>
     <label id="ot-phone-label" style="display:none">Telefone da Transportadora</label><input type="text" id="ot-phone" placeholder="(11) 99999-9999" style="display:none"/>
@@ -242,6 +267,15 @@
     <label>Obs. NF-e</label><textarea id="onfe" style="min-height:38px" placeholder="Obs. que constará na nota..."></textarea>
   </div>
   <div class="mfooter"><button class="mbp" onclick="saveObs()">Confirmar</button><button class="mbs" onclick="closeM('m-obs')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-edit-cli"><div class="mbox" style="width:380px"><button class="mclose" onclick="closeM('m-edit-cli')">×</button>
+  <div class="mtitle">🔍 Editar Cliente do Pedido</div>
+  <div style="margin-bottom:12px">
+    <input type="text" id="edit-cli-search" placeholder="Buscar por código ou nome..." style="width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;outline:none;background:var(--ibg);color:var(--tx);box-sizing:border-box" oninput="filtrarClientesEdit()"/>
+  </div>
+  <div id="edit-cli-results" style="max-height:220px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;background:var(--ibg)"></div>
+  <div class="mfooter"><button class="mbs" onclick="closeM('m-edit-cli')">Fechar</button></div>
 </div></div>
 
 <div class="moverlay" id="m-cli"><div class="mbox wide"><button class="mclose" onclick="closeM('m-cli')">×</button>
@@ -340,8 +374,8 @@
     <div class="tsep"></div>
     <div class="tgrp">
       <div class="vbtn" onclick="openM('m-busca')" data-tip="Buscar Pedido (SHIFT+7)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></div>
-      <div class="vbtn" onclick="openM('m-pgto')" data-tip="Pagamento (SHIFT+W)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
-      <div class="vbtn" onclick="openM('m-obs')" data-tip="Observações (SHIFT+Q)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></div>
+      <div class="vbtn" onclick="togglePaymentFields();openM('m-pgto')" data-tip="Pagamento (SHIFT+W)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+      <div class="vbtn" onclick="initObsModal();openM('m-obs')" data-tip="Observações (SHIFT+Q)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></div>
       <div class="vbtn" id="btn-custo" onclick="togCusto()" data-tip="Mostrar/Ocultar Custo (SHIFT+T)"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
       <div class="vbtn" onclick="openM('m-fat')" data-tip="Informações de Faturamento (SHIFT+O)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M9 12h6M9 15h4"/></svg></div>
     </div>
@@ -403,7 +437,7 @@
       <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#f87171;fill:none;stroke-width:2;margin-left:3px;flex-shrink:0" title="Imutável"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     </div>
     <!-- Data de Entrega (editável) -->
-    <div class="piitem" style="cursor:pointer" onclick="abrirEditarEntrega()" title="Clique para alterar a data de entrega">
+    <div class="piitem" style="cursor:pointer" onclick="initObsModal();openM('m-obs')" title="Clique para alterar a data de entrega">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14l3 3 5-5"/></svg>
       <span class="pilabel">Entrega</span>
       <span class="pivalue" id="pdata-entrega" style="color:#34d399">—</span>
@@ -1063,35 +1097,6 @@
       });
     </script>
 <div id="toast"></div>
-<div class="mov" id="m-entrega">
-  <div class="mbox" style="width:360px">
-    <button class="mclose" onclick="closeM('m-entrega')">×</button>
-    <div class="mtitle">📅 Data de Entrega</div>
-    <div style="margin-bottom:12px;font-size:11px;color:var(--mt)">
-      Pedido criado em: <strong id="m-entrega-criacao" style="color:var(--tx)">—</strong>
-    </div>
-    <div class="mgrid">
-      <label>Nova data de entrega</label>
-      <div style="position:relative">
-        <input type="text" id="m-entrega-data" placeholder="dd/mm/aaaa" readonly style="cursor:pointer;width:100%;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none"/>
-        <div id="cal-pop-m-entrega-data" class="cal-popup"></div>
-      </div>
-      <label>Prazo</label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(5)">5 dias úteis</button>
-        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(7)">7 dias úteis</button>
-        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(10)">10 dias úteis</button>
-        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(15)">15 dias úteis</button>
-        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(30)">30 dias</button>
-      </div>
-    </div>
-    <div class="mfoot">
-      <button class="mbp" onclick="confirmarEntrega()">✅ Confirmar</button>
-      <button class="mbs" onclick="closeM('m-entrega')">Cancelar</button>
-    </div>
-  </div>
-</div>
-
 <div class="moverlay" id="m-atraso">
   <div class="mbox xw" style="width:660px">
     <button class="mclose" onclick="closeM('m-atraso')">×</button>

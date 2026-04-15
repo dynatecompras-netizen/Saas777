@@ -24,6 +24,9 @@ const pedidoSchema = z.object({
   status: z.string().optional(),
   observacao: z.string().optional(),
   itens: z.number().optional(),
+  assignedUserId: z.string().optional(),
+  assignedUserName: z.string().optional(),
+  transferredFrom: z.string().optional(),
   itensData: z.array(z.object({
     cod: z.string(),
     desc: z.string(),
@@ -67,7 +70,17 @@ interface Pedido {
   status?: string
   observacao?: string
   itens?: number
+  assignedUserId?: number | string
+  assignedUserName?: string
+  transferredFrom?: string
   itensData?: PedidoItem[]
+}
+
+interface Usuario {
+  id: number | string
+  nome: string
+  email?: string
+  telefone?: string
 }
 
 function createErrorMessage(error: unknown) {
@@ -80,6 +93,7 @@ export default function Home() {
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [pedidos, setPedidos] = useState<Pedido[]>([])
+  const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedCliente, setSelectedCliente] = useState<Cliente | null>(null)
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null)
@@ -98,6 +112,11 @@ export default function Home() {
   const [clienteFotoFile, setClienteFotoFile] = useState<File | null>(null)
   const [isDeliveryModalOpen, setIsDeliveryModalOpen] = useState(false)
   const [deliveryDate, setDeliveryDate] = useState("")
+  const [isObsModalOpen, setIsObsModalOpen] = useState(false)
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false)
+  const [selectedTransferUser, setSelectedTransferUser] = useState<Usuario | null>(null)
+  const [transferSearchTerm, setTransferSearchTerm] = useState("")
+  const [obsData, setObsData] = useState({ nota: "", frete: "", transportadora: "", telefone: "", prazo: "" })
 
   const fetchTable = async <T extends { id: number | string }>(table: string) => {
     const response = await fetch(`/api/${table}`)
@@ -144,6 +163,14 @@ export default function Home() {
       setClientes(cliData)
       setProdutos(prodData)
       setPedidos(pedData)
+
+      const { data: userData, error: userError } = await supabase.from('usuarios').select('*')
+      if (!userError && userData) {
+        setUsuarios(userData as Usuario[])
+      } else {
+        console.warn('Não foi possível carregar usuários:', userError)
+      }
+
       setSelectedCliente(null)
       setSelectedProduto(null)
       setSelectedPedido(null)
@@ -340,9 +367,14 @@ export default function Home() {
       clienteId: pedido.clienteId,
       total: pedido.total,
       status: pedido.status,
-      observacao: pedido.observacao
+      observacao: pedido.observacao,
+      assignedUserId: pedido.assignedUserId,
+      assignedUserName: pedido.assignedUserName,
+      transferredFrom: pedido.transferredFrom
     })
     setPedidoItems(pedido.itensData || [])
+    const assignedUser = usuarios.find(u => String(u.id) === String(pedido.assignedUserId))
+    setSelectedTransferUser(assignedUser || null)
   }
 
   const clearForms = () => {
@@ -358,6 +390,8 @@ export default function Home() {
     setItemQuantity(1)
     setItemPrice(0)
     setClienteFotoFile(null)
+    setSelectedTransferUser(null)
+    setTransferSearchTerm("")
   }
 
   const addItemToPedido = () => {
@@ -398,9 +432,45 @@ export default function Home() {
     setPedidoItems(pedidoItems.filter((_, i) => i !== index))
   }
 
-  const filteredProducts = produtos.filter(prod =>
-    prod.nome.toLowerCase().includes(productSearchTerm.toLowerCase())
-  )
+  const transferPedido = async () => {
+    if (!selectedPedido) {
+      console.error("Selecione um pedido para transferir.")
+      return
+    }
+    if (!selectedTransferUser) {
+      console.error("Selecione um usuário para transferir o pedido.")
+      return
+    }
+
+    const updatedPedido = {
+      ...pedidoForm,
+      assignedUserId: String(selectedTransferUser.id),
+      assignedUserName: selectedTransferUser.nome,
+      transferredFrom: selectedPedido.assignedUserName || selectedPedido.clienteId?.toString() || "usuário anterior",
+      itens: pedidoItems.length,
+      itensData: pedidoItems,
+      total: pedidoItems.reduce((sum, item) => sum + item.tot, 0)
+    }
+
+    try {
+      if (selectedPedido.id) {
+        await updateItem("pedidos", selectedPedido.id, updatedPedido)
+        console.log(`Pedido #${selectedPedido.id} transferido para ${selectedTransferUser.nome}`)
+      }
+      setPedidoForm(updatedPedido)
+      await loadData()
+      setIsTransferModalOpen(false)
+    } catch (error) {
+      console.error("Erro ao transferir pedido.", error)
+    }
+  }
+
+  const filteredProducts = produtos
+    .filter(prod =>
+      prod.nome.toLowerCase().includes(productSearchTerm.toLowerCase()) ||
+      String(prod.id).toLowerCase().includes(productSearchTerm.toLowerCase())
+    )
+    .slice(0, 10)
 
   const mapPedidoToPrintFormat = (pedido: Pedido, clientes: Cliente[]) => {
     const cliente = clientes.find(c => c.id === pedido.clienteId);
@@ -710,29 +780,38 @@ export default function Home() {
                   <div>
                     <h4 className="text-md font-medium mb-2">Adicionar Produto</h4>
                     <div className="space-y-2">
-                      <input
-                        value={productSearchTerm}
-                        onChange={(event) => setProductSearchTerm(event.target.value)}
-                        placeholder="Buscar produto..."
-                        className="w-full rounded border border-slate-300 px-3 py-2"
-                      />
-                      {productSearchTerm && (
-                        <div className="max-h-32 overflow-y-auto border border-slate-300 rounded">
-                          {filteredProducts.map((prod: Produto) => (
-                            <div
-                              key={prod.id}
-                              onClick={() => {
-                                setSelectedProductForOrder(prod)
-                                setItemPrice(prod.preco || 0)
-                                setProductSearchTerm(prod.nome)
-                              }}
-                              className="px-3 py-2 hover:bg-slate-100 cursor-pointer"
-                            >
-                              {prod.nome} {prod.preco ? `- R$ ${prod.preco}` : ""}
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <div className="relative">
+                        <input
+                          value={productSearchTerm}
+                          onChange={(event) => setProductSearchTerm(event.target.value)}
+                          placeholder="Buscar produto..."
+                          className="w-full rounded border border-slate-300 px-3 py-2"
+                          autoComplete="off"
+                        />
+                        {productSearchTerm && filteredProducts.length > 0 && (
+                          <div className="absolute left-0 right-0 z-50 max-h-64 overflow-y-auto border border-slate-300 rounded bg-white shadow-lg">
+                            {filteredProducts.map((prod: Produto) => (
+                              <div
+                                key={prod.id}
+                                onMouseDown={() => {
+                                  setSelectedProductForOrder(prod)
+                                  setItemPrice(prod.preco || 0)
+                                  setProductSearchTerm(prod.nome)
+                                }}
+                                className="px-3 py-2 hover:bg-blue-100 cursor-pointer border-b border-slate-100 last:border-b-0 transition-colors"
+                              >
+                                <div className="font-medium">{prod.nome}</div>
+                                <div className="text-sm text-slate-600">{prod.preco ? `R$ ${prod.preco}` : "Preço não informado"}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {productSearchTerm && filteredProducts.length === 0 && (
+                          <div className="absolute left-0 right-0 z-50 px-3 py-2 text-slate-500 text-sm border border-slate-300 rounded bg-slate-50">
+                            Nenhum produto encontrado
+                          </div>
+                        )}
+                      </div>
                       {selectedProductForOrder && (
                         <div className="flex gap-2">
                           <input
@@ -767,7 +846,7 @@ export default function Home() {
                   <div>
                     <h4 className="text-md font-medium mb-2">Itens do Pedido ({pedidoItems.length})</h4>
                     {pedidoItems.length > 0 && (
-                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                      <div className="space-y-2 max-h-72 overflow-y-auto">
                         {pedidoItems.map((item, index) => (
                           <div key={index} className="flex justify-between items-center p-2 border border-slate-200 rounded">
                             <div>
@@ -801,14 +880,25 @@ export default function Home() {
                   
                   <button
                     type="button"
-                    onClick={() => setIsDeliveryModalOpen(true)}
+                    onClick={() => setIsObsModalOpen(true)}
                     className="w-full rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
                   >
-                    📅 Definir Data de Entrega
+                    📝 Observações & Entrega
                   </button>
                   {deliveryDate && (
                     <div className="text-sm text-slate-600">
-                      Data de entrega: <strong>{deliveryDate}</strong>
+                      📅 Entrega: <strong>{deliveryDate}</strong>
+                    </div>
+                  )}
+                  {obsData.nota && (
+                    <div className="text-sm text-slate-600">
+                      📌 Nota: <strong>{obsData.nota.substring(0, 30)}...</strong>
+                    </div>
+                  )}
+                  {(pedidoForm.transferredFrom || pedidoForm.assignedUserName) && (
+                    <div className="rounded border-l-4 border-slate-400 bg-slate-50 p-3 text-sm text-slate-700">
+                      <div>Pedido transferido de <strong>{pedidoForm.transferredFrom || 'usuário anterior'}</strong></div>
+                      <div>Agora em nome de <strong>{pedidoForm.assignedUserName || 'usuário atual'}</strong>.</div>
                     </div>
                   )}
                   
@@ -819,7 +909,7 @@ export default function Home() {
                     className="w-full rounded border border-slate-300 px-3 py-2"
                     rows={3}
                   />
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <button
                       type="button"
                       onClick={savePedido}
@@ -827,6 +917,13 @@ export default function Home() {
                       className="rounded bg-violet-500 px-4 py-2 text-white hover:bg-violet-600 disabled:opacity-50"
                     >
                       {savingPedido ? "Salvando..." : selectedPedido ? "Atualizar Pedido" : "Criar Pedido"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsTransferModalOpen(true)}
+                      className="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-900"
+                    >
+                      Transferir Pedido
                     </button>
                     <button
                       type="button"
@@ -838,6 +935,8 @@ export default function Home() {
                         setProductSearchTerm("")
                         setItemQuantity(1)
                         setItemPrice(0)
+                        setSelectedTransferUser(null)
+                        setTransferSearchTerm("")
                       }}
                       className="rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
                     >
@@ -851,14 +950,14 @@ export default function Home() {
         </div>
       </div>
 
-      {isDeliveryModalOpen && (
+      {isObsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="rounded-lg bg-white p-6 shadow-lg max-w-sm w-full mx-4">
+          <div className="rounded-lg bg-white p-6 shadow-lg max-w-lg w-full mx-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">📅 Data de Entrega</h3>
+              <h3 className="text-lg font-semibold">📝 Observações & Data de Entrega</h3>
               <button
                 type="button"
-                onClick={() => setIsDeliveryModalOpen(false)}
+                onClick={() => setIsObsModalOpen(false)}
                 className="text-gray-500 hover:text-gray-700 text-xl"
               >
                 ×
@@ -868,7 +967,19 @@ export default function Home() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Data de Entrega
+                  Nota Interna
+                </label>
+                <textarea
+                  value={obsData.nota}
+                  onChange={(e) => setObsData({ ...obsData, nota: e.target.value })}
+                  placeholder="Informações internas..."
+                  className="w-full rounded border border-slate-300 px-3 py-2 h-20 resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  📅 Data de Entrega
                 </label>
                 <input
                   type="date"
@@ -887,12 +998,23 @@ export default function Home() {
                     type="button"
                     onClick={() => {
                       const date = new Date()
-                      date.setDate(date.getDate() + 5)
+                      date.setDate(date.getDate() + 1)
                       setDeliveryDate(date.toISOString().split('T')[0])
                     }}
-                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                    className="rounded bg-slate-200 px-2 py-1 text-xs hover:bg-slate-300"
                   >
-                    5 dias úteis
+                    1 dia útil
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const date = new Date()
+                      date.setDate(date.getDate() + 3)
+                      setDeliveryDate(date.toISOString().split('T')[0])
+                    }}
+                    className="rounded bg-slate-200 px-2 py-1 text-xs hover:bg-slate-300"
+                  >
+                    3 dias úteis
                   </button>
                   <button
                     type="button"
@@ -901,7 +1023,7 @@ export default function Home() {
                       date.setDate(date.getDate() + 7)
                       setDeliveryDate(date.toISOString().split('T')[0])
                     }}
-                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                    className="rounded bg-slate-200 px-2 py-1 text-xs hover:bg-slate-300"
                   >
                     7 dias úteis
                   </button>
@@ -912,7 +1034,7 @@ export default function Home() {
                       date.setDate(date.getDate() + 10)
                       setDeliveryDate(date.toISOString().split('T')[0])
                     }}
-                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                    className="rounded bg-slate-200 px-2 py-1 text-xs hover:bg-slate-300"
                   >
                     10 dias úteis
                   </button>
@@ -923,28 +1045,60 @@ export default function Home() {
                       date.setDate(date.getDate() + 15)
                       setDeliveryDate(date.toISOString().split('T')[0])
                     }}
-                    className="rounded bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300"
+                    className="rounded bg-slate-200 px-2 py-1 text-xs col-span-2 hover:bg-slate-300"
                   >
                     15 dias úteis
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const date = new Date()
-                      date.setDate(date.getDate() + 30)
-                      setDeliveryDate(date.toISOString().split('T')[0])
-                    }}
-                    className="rounded bg-slate-200 px-3 py-2 text-sm col-span-2 hover:bg-slate-300"
-                  >
-                    30 dias
                   </button>
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Tipo de Frete
+                </label>
+                <select
+                  value={obsData.frete}
+                  onChange={(e) => setObsData({ ...obsData, frete: e.target.value })}
+                  className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                >
+                  <option value="">Selecione...</option>
+                  <option value="CIF">CIF (Remetente paga)</option>
+                  <option value="FOB">FOB (Destinatário paga)</option>
+                  <option value="Terceiros">Terceiros</option>
+                  <option value="Sem frete">Sem frete</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Transportadora
+                </label>
+                <input
+                  type="text"
+                  value={obsData.transportadora}
+                  onChange={(e) => setObsData({ ...obsData, transportadora: e.target.value })}
+                  placeholder="Nome da transportadora"
+                  className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Prazo de Entrega
+                </label>
+                <input
+                  type="text"
+                  value={obsData.prazo}
+                  onChange={(e) => setObsData({ ...obsData, prazo: e.target.value })}
+                  placeholder="Ex: 5 dias úteis"
+                  className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsDeliveryModalOpen(false)}
+                  onClick={() => setIsObsModalOpen(false)}
                   className="flex-1 rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
                 >
                   Cancelar
@@ -952,11 +1106,79 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => {
-                    setIsDeliveryModalOpen(false)
+                    setIsObsModalOpen(false)
                   }}
                   className="flex-1 rounded bg-green-500 px-4 py-2 text-white hover:bg-green-600"
                 >
-                  ✅ Confirmar
+                  ✅ Salvar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isTransferModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="rounded-lg bg-white p-6 shadow-lg max-w-md w-full mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">🔄 Transferir Pedido</h3>
+              <button
+                type="button"
+                onClick={() => setIsTransferModalOpen(false)}
+                className="text-gray-500 hover:text-gray-700 text-xl"
+              >
+                ×
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <input
+                  type="text"
+                  placeholder="Buscar usuário..."
+                  value={transferSearchTerm}
+                  onChange={(event) => setTransferSearchTerm(event.target.value)}
+                  className="w-full rounded border border-slate-300 px-3 py-2"
+                />
+              </div>
+              <div className="max-h-64 overflow-y-auto rounded border border-slate-200 bg-slate-50">
+                {usuarios.filter(user =>
+                  String(user.id).toLowerCase().includes(transferSearchTerm.toLowerCase()) ||
+                  user.nome.toLowerCase().includes(transferSearchTerm.toLowerCase())
+                ).length ? (
+                  usuarios.filter(user =>
+                    String(user.id).toLowerCase().includes(transferSearchTerm.toLowerCase()) ||
+                    user.nome.toLowerCase().includes(transferSearchTerm.toLowerCase())
+                  ).map((user) => (
+                    <button
+                      key={user.id}
+                      type="button"
+                      onClick={() => setSelectedTransferUser(user)}
+                      className={`w-full text-left px-3 py-2 hover:bg-slate-100 ${selectedTransferUser?.id === user.id ? 'bg-slate-100 font-semibold' : ''}`}
+                    >
+                      <div>{user.nome}</div>
+                      <div className="text-xs text-slate-500">{user.email || 'sem email'}</div>
+                    </button>
+                  ))
+                ) : (
+                  <div className="p-3 text-slate-500">Nenhum usuário encontrado.</div>
+                )}
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  disabled={!selectedTransferUser}
+                  onClick={transferPedido}
+                  className="flex-1 rounded bg-violet-500 px-4 py-2 text-white hover:bg-violet-600 disabled:opacity-50"
+                >
+                  Transferir para {selectedTransferUser?.nome || '...'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsTransferModalOpen(false)}
+                  className="flex-1 rounded border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:bg-slate-100"
+                >
+                  Fechar
                 </button>
               </div>
             </div>

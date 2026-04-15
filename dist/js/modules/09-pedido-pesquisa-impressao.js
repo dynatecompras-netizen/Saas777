@@ -98,10 +98,22 @@ function toggleCarrierPhone(){
 
 // ===== MODAIS SALVAR =====
 function savePgto(){
-  pgI.f=gv('pf');pgI.p=gv('pp');
-  document.getElementById('pgto-lbl').textContent=pgI.f+' '+pgI.p;
-  document.getElementById('pgto-w').style.display='flex';
-  logH('Pagamento','Definido: '+pgI.f+' '+pgI.p);closeM('m-pgto');
+  var forma=gv('pf');
+  var valorParcela = gv('pp');
+  if(forma==='À Vista' || forma==='Boleto'){
+    var ddlValue = gv('ddl')||'—';
+    pgI.f=forma;
+    pgI.p='DDL: '+ddlValue;
+  } else {
+    pgI.f=forma;
+    pgI.p=valorParcela;
+  }
+  var pgtoLbl=document.getElementById('pgto-lbl');
+  if(pgtoLbl) pgtoLbl.textContent=pgI.f+' '+pgI.p;
+  var pgtoW=document.getElementById('pgto-w');
+  if(pgtoW) pgtoW.style.display='flex';
+  logH('Pagamento','Definido: '+pgI.f+' '+pgI.p);
+  closeM('m-pgto');
 }
 function saveObs(){
   var freteVal=gv('of');
@@ -120,7 +132,22 @@ function saveObs(){
     if(trw) trw.style.display='flex';
     if(trl) trl.textContent=transp;
   }
-  logH('ObservaÃ§Ãµes','Frete: '+freteVal+(transp?' | '+transp:''));
+
+  // Salvar data de entrega
+  var dataEntrega = gv('m-entrega-data');
+  if(dataEntrega){
+    _pedEntrega = dataEntrega;
+    var de=document.getElementById('pdata-entrega');
+    if(de) de.textContent=dataEntrega;
+  }
+
+  // Salvar número do cliente
+  var codCliente = gv('obs-cli');
+  if(codCliente){
+    obsI.codCliente = codCliente;
+  }
+
+  logH('Observações','Frete: '+freteVal+(transp?' | '+transp:'')+(dataEntrega?' | Entrega: '+dataEntrega:''));
   closeM('m-obs');
 }
 function saveFat(){
@@ -1838,6 +1865,142 @@ function pickMemoColor(el){
   if(parent) parent.querySelectorAll('div[data-col]').forEach(function(d){
     d.style.borderColor=d.getAttribute('data-col')===col?'rgba(0,0,0,.5)':'transparent';
   });
+}
+
+// ===== PAGAMENTO =====
+function togglePaymentFields(){
+  var forma = gv('pf');
+  var ppLabel = document.getElementById('pp-label');
+  var ppSelect = document.getElementById('pp');
+  var ddlLabel = document.getElementById('ddl-label');
+  var ddlContainer = document.getElementById('ddl-container');
+
+  if(forma === 'À Vista' || forma === 'Boleto'){
+    // Mostrar DDL, esconder parcelas
+    if(ppLabel) ppLabel.style.display = 'none';
+    if(ppSelect) ppSelect.style.display = 'none';
+    if(ddlLabel) ddlLabel.style.display = 'block';
+    if(ddlContainer) ddlContainer.style.display = 'block';
+  } else {
+    // Mostrar parcelas, esconder DDL
+    if(ppLabel) ppLabel.style.display = 'block';
+    if(ppSelect) ppSelect.style.display = 'block';
+    if(ddlLabel) ddlLabel.style.display = 'none';
+    if(ddlContainer) ddlContainer.style.display = 'none';
+  }
+}
+
+function setDDL(value){
+  var ddlInput = document.getElementById('ddl');
+  if(ddlInput) ddlInput.value = value;
+}
+
+// ===== ENTREGA =====
+function setEntregaDias(dias){
+  var hoje = new Date();
+  var dataEntrega = new Date(hoje);
+
+  // Adicionar dias úteis (segunda a sexta)
+  var diasAdicionados = 0;
+  while(diasAdicionados < dias){
+    dataEntrega.setDate(dataEntrega.getDate() + 1);
+    var diaSemana = dataEntrega.getDay();
+    // 0 = domingo, 6 = sábado
+    if(diaSemana !== 0 && diaSemana !== 6){
+      diasAdicionados++;
+    }
+  }
+
+  // Formatar data
+  var dia = String(dataEntrega.getDate()).padStart(2, '0');
+  var mes = String(dataEntrega.getMonth() + 1).padStart(2, '0');
+  var ano = dataEntrega.getFullYear();
+  var dataFormatada = dia + '/' + mes + '/' + ano;
+
+  // Atualizar campo
+  var campoEntrega = document.getElementById('m-entrega-data');
+  if(campoEntrega) campoEntrega.value = dataFormatada;
+
+  // Atualizar variável global
+  _pedEntrega = dataFormatada;
+}
+
+// ===== EDITAR CLIENTE =====
+function filtrarClientesEdit(){
+  var termo = gv('edit-cli-search').toLowerCase();
+  var resultados = document.getElementById('edit-cli-results');
+
+  if(!resultados) return;
+
+  var clientesFiltrados;
+  if(!termo){
+    clientesFiltrados = DB.cli.slice(0, 20);
+  } else {
+    clientesFiltrados = DB.cli.filter(function(c){
+      return String(c.cod).toLowerCase().includes(termo) ||
+             c.nome.toLowerCase().includes(termo);
+    });
+  }
+
+  if(!clientesFiltrados.length){
+    resultados.innerHTML = '<div style="padding:12px;text-align:center;color:var(--mt)">' +
+      (termo ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado.') +
+      '</div>';
+    return;
+  }
+
+  var html = '';
+  clientesFiltrados.slice(0, 10).forEach(function(c){
+    html += '<div style="padding:8px 12px;border-bottom:1px solid var(--bd);cursor:pointer" onclick="selecionarClienteEdit('+c.cod+')">' +
+            '<div style="font-weight:600;color:var(--tx)">'+c.cod+' — '+c.nome+'</div>' +
+            '<div style="font-size:10px;color:var(--mt)">'+(c.cnpj||'')+'</div>' +
+            '</div>';
+  });
+
+  resultados.innerHTML = html;
+}
+
+function selecionarClienteEdit(cod){
+  var cliente = DB.cli.find(function(c){return c.cod === cod;});
+  if(!cliente) return;
+
+  // Atualizar campo no modal de observações
+  var obsCli = document.getElementById('obs-cli');
+  if(obsCli) obsCli.value = cliente.cod;
+
+  // Atualizar cliente do pedido
+  var pcl = document.getElementById('pcl');
+  if(pcl) pcl.textContent = cliente.cod + ' — ' + cliente.nome;
+
+  // Fechar modal
+  closeM('m-edit-cli');
+
+  logH('Cliente','Alterado para: '+cliente.cod+' — '+cliente.nome);
+}
+
+// ===== INICIALIZAÇÃO =====
+function initObsModal(){
+  // Preencher número do cliente atual
+  var pcl = document.getElementById('pcl');
+  var obsCli = document.getElementById('obs-cli');
+
+  if(pcl && obsCli){
+    var textoCliente = pcl.textContent;
+    if(textoCliente !== '—'){
+      var codCliente = textoCliente.split(' ')[0];
+      obsCli.value = codCliente;
+    }
+  }
+
+  // Definir data de entrega padrão (7 dias úteis) a partir da criação do pedido
+  if(!_pedEntrega){
+    setEntregaDias(7);
+  }
+  var campoEntrega = document.getElementById('m-entrega-data');
+  if(campoEntrega){
+    campoEntrega.value = _pedEntrega || calcDataEntregaPadrao();
+    calInit('m-entrega-data', null);
+  }
 }
 
 

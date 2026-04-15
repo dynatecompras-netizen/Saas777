@@ -97,51 +97,6 @@ function toggleCarrierPhone(){
 }
 
 // ===== MODAIS SALVAR =====
-function abrirEditarEntrega(){
-  // Só permite editar entrega se estiver na página de pedido
-  if(document.getElementById('pg-pedido') && document.getElementById('pg-pedido').style.display !== 'none'){
-    // Cria um modal simples para editar a data de entrega
-    var modal = document.createElement('div');
-    modal.id = 'modal-editar-entrega';
-    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;';
-    modal.innerHTML = `
-      <div style="background:white;padding:20px;border-radius:8px;max-width:400px;width:90%;">
-        <h3 style="margin:0 0 15px 0;font-size:18px;">Editar Data de Entrega</h3>
-        <input type="text" id="input-editar-entrega" placeholder="dd/mm/aaaa" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;margin-bottom:15px;" value="${_pedEntrega || ''}"/>
-        <div style="display:flex;gap:10px;justify-content:flex-end;">
-          <button onclick="fecharModalEditarEntrega()" style="padding:8px 16px;border:1px solid #ccc;border-radius:4px;background:white;">Cancelar</button>
-          <button onclick="salvarEditarEntrega()" style="padding:8px 16px;border:none;border-radius:4px;background:#10b981;color:white;">Salvar</button>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    // Inicializa o date picker para o input
-    setTimeout(function(){
-      if(typeof calInit === 'function'){
-        calInit('input-editar-entrega');
-      }
-    }, 100);
-  }
-}
-
-function fecharModalEditarEntrega(){
-  var modal = document.getElementById('modal-editar-entrega');
-  if(modal) modal.remove();
-}
-
-function salvarEditarEntrega(){
-  var novaData = document.getElementById('input-editar-entrega').value;
-  if(novaData){
-    _pedEntrega = novaData;
-    var de = document.getElementById('pdata-entrega');
-    if(de) de.textContent = novaData;
-    logH('Pedido','Data de entrega alterada para: '+novaData);
-    showToast('Data de entrega atualizada!','ok',2000);
-  }
-  fecharModalEditarEntrega();
-}
-
 function savePgto(){
   pgI.f=gv('pf');pgI.p=gv('pp');
   document.getElementById('pgto-lbl').textContent=pgI.f+' '+pgI.p;
