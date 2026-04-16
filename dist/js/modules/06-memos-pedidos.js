@@ -68,10 +68,13 @@ function renderPedSide(){
   var el=document.getElementById('ped-side');if(!el)return;
   var arr=lastPeds.slice(0,4);
   if(!arr.length){el.innerHTML='<div style="font-size:11px;text-align:center;padding:12px;color:#888">Nenhum pedido.</div>';return;}
+  var userColors={'gabrielly':'pcard-gabrielly','taina':'pcard-taina','matheus':'pcard-matheus','henrique':'pcard-henrique','cailane':'pcard-cailane','claudete':'pcard-claudete'};
   var html='';
   for(var j=0;j<arr.length;j++){
     var p=arr[j];
     var cls=p.tipo==='orc'?' orc':'';
+    var userClass=' '+(userColors[p.resp.toLowerCase()]||'');
+    cls+=userClass;
     var numCls=p.tipo==='orc'?' or':'';
     html+='<div class="pcard'+cls+'" data-num="'+p.num+'" onclick="carregaPed('+p.num+');showPg(&quot;pedido&quot;)">';
     html+='<div class="pcnum'+numCls+'">#'+p.num+'</div>';

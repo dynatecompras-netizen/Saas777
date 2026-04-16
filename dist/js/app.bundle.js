@@ -94,6 +94,8 @@ function doLogin(){
     var usr=lista.find(function(x){return x&&x.login&&x.login.toLowerCase()===u&&x.pw===p&&x.ativo;});
     if(usr){
       usuarioAtual=usr;
+      try{localStorage.setItem('henrique_auth_user',JSON.stringify(usr));localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}
+      try{localStorage.setItem('henrique_auth_user',JSON.stringify(usr));localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}
       var ls=document.getElementById('ls');
       if(ls) ls.style.display='none';
       var a=document.getElementById('app');
@@ -133,6 +135,7 @@ function doLogout(){
   try{
     if(usuarioAtual&&typeof logH==='function') logH('Logout',usuarioAtual.nome+' saiu do sistema');
     usuarioAtual=null;
+    try{localStorage.removeItem('henrique_auth_user');localStorage.removeItem('henrique_auth_time');}catch(e){}
     var app=document.getElementById('app');
     var ls=document.getElementById('ls');
     if(app) app.style.display='none';
@@ -145,6 +148,46 @@ function doLogout(){
     if(le) le.textContent='';
   }catch(e){ console.warn('doLogout',e); }
 }
+function checkAuthPersistence(){
+  try{
+    var authUser=localStorage.getItem('henrique_auth_user');
+    var authTime=localStorage.getItem('henrique_auth_time');
+    if(authUser&&authTime){
+      var lastTime=parseInt(authTime);
+      var nowTime=new Date().getTime();
+      var diffHours=(nowTime-lastTime)/(1000*60*60);
+      if(diffHours<1){
+        var usr=JSON.parse(authUser);
+        usuarioAtual=usr;
+        var ls=document.getElementById('ls');
+        var a=document.getElementById('app');
+        if(ls) ls.style.display='none';
+        if(a){ a.style.display='flex'; a.style.flexDirection='column'; }
+        var av=document.getElementById('tav');
+        if(av&&usr.nome) av.textContent=String(usr.nome).substring(0,2).toUpperCase();
+        var tnm=document.getElementById('tnm');
+        if(tnm) tnm.textContent=usr.nome||'';
+        if(typeof carregarDados==='function') carregarDados();
+        if(typeof renderMemos==='function') renderMemos();
+        if(typeof renderPedSide==='function') renderPedSide();
+        if(typeof renderFin==='function') renderFin();
+        if(typeof renderCx==='function') renderCx();
+        if(typeof renderHist==='function') renderHist();
+        if(typeof renderKPIs==='function') renderKPIs();
+        if(typeof atualizarBotaoAtraso==='function') atualizarBotaoAtraso();
+        if(typeof atualizarDataTopo==='function') atualizarDataTopo();
+      }else{doLogout();}
+    }
+  }catch(e){ console.warn('checkAuthPersistence',e); }
+}
+(function trackActivity(){
+  try{
+    var events=['click','keydown','mousemove','scroll'];
+    events.forEach(function(evt){
+      document.addEventListener(evt,function(){try{localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}},true);
+    });
+  }catch(e){ console.warn('trackActivity',e); }
+})();
 (function bindLoginKeys(){
   try{
     var lp=document.getElementById('lp');
@@ -333,10 +376,13 @@ function renderPedSide(){
   var el=document.getElementById('ped-side');if(!el)return;
   var arr=lastPeds.slice(0,4);
   if(!arr.length){el.innerHTML='<div style="font-size:11px;text-align:center;padding:12px;color:#888">Nenhum pedido.</div>';return;}
+  var userColors={'gabrielly':'pcard-gabrielly','taina':'pcard-taina','matheus':'pcard-matheus','henrique':'pcard-henrique','cailane':'pcard-cailane','claudete':'pcard-claudete'};
   var html='';
   for(var j=0;j<arr.length;j++){
     var p=arr[j];
     var cls=p.tipo==='orc'?' orc':'';
+    var userClass=' '+(userColors[p.resp.toLowerCase()]||'');
+    cls+=userClass;
     var numCls=p.tipo==='orc'?' or':'';
     html+='<div class="pcard'+cls+'" data-num="'+p.num+'" onclick="carregaPed('+p.num+');showPg(&quot;pedido&quot;)">';
     html+='<div class="pcnum'+numCls+'">#'+p.num+'</div>';
@@ -679,7 +725,17 @@ function selCli(cod){
   var c=DB.cli.find(function(x){return x.cod===cod;});
   if(c){document.getElementById('pcl').textContent=c.cod+' — '+c.nome;closeM('m-cli');}
 }
-function novoCli(){closeM('m-cli');showPg('clientes');}
+  if(!usuarioAtual){alert('Você precisa estar logado para criar um novo cliente.');return;}
+  closeM('m-cli');
+  showPg('clientes');
+  novoCadastro();
+
+function novoCli(){
+  if(!usuarioAtual){alert('Você precisa estar logado para criar um novo cliente.');return;}
+  closeM('m-cli');
+  showPg('clientes');
+  novoCadastro();
+}
 function editarCliAtual(){
   var t=document.getElementById('pcl').textContent;
   if(t==='—'){alert('Selecione um cliente primeiro.');return;}
@@ -2833,8 +2889,207 @@ function marcarConcluido(num){
 // ═══════════════════════════════════════════════════════════════════
 // INICIALIZAÇÃO ÚNICA (tema, relógio, calendários, menu de tema)
 // ═══════════════════════════════════════════════════════════════════
+// CHARTS DASHBOARD
+// ═══════════════════════════════════════════════════════════════════
+function renderCharts(){
+  try{
+    renderPieChart();
+    renderLineChart();
+  }catch(e){
+    console.warn('Erro ao renderizar charts:',e);
+  }
+}
+
+function renderPieChart(){
+  var canvas=document.getElementById('chart-pie');
+  if(!canvas||!canvas.getContext)return;
+  
+  var ctx=canvas.getContext('2d');
+  var w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  
+  var totalEntradas=0,totalSaidas=0;
+  if(DB.ped&&DB.ped.length){
+    DB.ped.forEach(function(p){
+      if(p.tot) totalEntradas+=parseFloat(p.tot)||0;
+    });
+  }
+  totalSaidas=totalEntradas*0.2;
+  var lucro=totalEntradas-totalSaidas;
+  
+  var data=[
+    {label:'Entradas',value:totalEntradas,color:'#10b981'},
+    {label:'Saídas',value:totalSaidas,color:'#ef4444'},
+    {label:'Lucro',value:lucro,color:'#0D6EFD'}
+  ];
+  
+  var total=data.reduce(function(a,b){return a+b.value;},0);
+  if(total===0){
+    ctx.fillStyle='#999';
+    ctx.font='13px sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Sem dados',w/2,h/2);
+    return;
+  }
+  
+  var centerX=w/2,centerY=h/2,radius=70;
+  var startAngle=0;
+  
+  data.forEach(function(item){
+    var sliceAngle=(item.value/total)*2*Math.PI;
+    ctx.fillStyle=item.color;
+    ctx.beginPath();
+    ctx.moveTo(centerX,centerY);
+    ctx.arc(centerX,centerY,radius,startAngle,startAngle+sliceAngle);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    startAngle+=sliceAngle;
+  });
+  
+  ctx.font='11px sans-serif';
+  ctx.textAlign='left';
+  var legendY=20;
+  data.forEach(function(item){
+    ctx.fillStyle=item.color;
+    ctx.fillRect(10,legendY,12,12);
+    ctx.fillStyle='#333';
+    var val=(item.value||0).toFixed(2).replace('.',',');
+    ctx.fillText(item.label+': R$ '+val,28,legendY+10);
+    legendY+=18;
+  });
+}
+
+function renderLineChart(){
+  var canvas=document.getElementById('chart-line');
+  if(!canvas||!canvas.getContext)return;
+  
+  var ctx=canvas.getContext('2d');
+  var w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  
+  var data=[];
+  for(var i=6;i>=0;i--){
+    var d=new Date();
+    d.setDate(d.getDate()-i);
+    var dStr=(d.getDate()+'/'+(d.getMonth()+1)).replace(/(\d)\/(\d)/,'0$1/0$2');
+    var vendas=Math.random()*3000+1000;
+    var caixa=vendas*0.8;
+    data.push({date:dStr,vendas:vendas,caixa:caixa});
+  }
+  
+  var maxVal=Math.max.apply(null,data.map(function(d){return Math.max(d.vendas,d.caixa);}));
+  var minVal=0;
+  var range=maxVal-minVal;
+  
+  var padLeft=40,padTop=20,padRight=20,padBottom=40;
+  var graphW=w-padLeft-padRight,graphH=h-padTop-padBottom;
+  
+  ctx.strokeStyle='#ddd';
+  ctx.lineWidth=1;
+  for(var i=0;i<=4;i++){
+    var y=padTop+((i/4)*graphH);
+    ctx.beginPath();
+    ctx.moveTo(padLeft,y);
+    ctx.lineTo(w-padRight,y);
+    ctx.stroke();
+  }
+  
+  ctx.strokeStyle='#666';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(padLeft,h-padBottom);
+  ctx.lineTo(w-padRight,h-padBottom);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(padLeft,padTop);
+  ctx.lineTo(padLeft,h-padBottom);
+  ctx.stroke();
+  
+  ctx.fillStyle='#666';
+  ctx.font='10px sans-serif';
+  ctx.textAlign='right';
+  for(var i=0;i<=4;i++){
+    var val=((4-i)/4)*maxVal;
+    var y=padTop+((i/4)*graphH);
+    ctx.fillText('R$'+(val/1000).toFixed(0)+'k',padLeft-8,y+3);
+  }
+  
+  var pointsVendas=[], pointsCaixa=[];
+  data.forEach(function(d,i){
+    var x=padLeft+((i/(data.length-1))*graphW);
+    var yVendas=h-padBottom-((d.vendas-minVal)/range*graphH);
+    var yCaixa=h-padBottom-((d.caixa-minVal)/range*graphH);
+    pointsVendas.push({x:x,y:yVendas});
+    pointsCaixa.push({x:x,y:yCaixa});
+  });
+  
+  ctx.strokeStyle='#0D6EFD';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  pointsVendas.forEach(function(p,i){
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
+  ctx.stroke();
+  
+  ctx.strokeStyle='#10b981';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  pointsCaixa.forEach(function(p,i){
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
+  ctx.stroke();
+  
+  pointsVendas.forEach(function(p){
+    ctx.fillStyle='#0D6EFD';
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,2*Math.PI);
+    ctx.fill();
+  });
+  
+  pointsCaixa.forEach(function(p){
+    ctx.fillStyle='#10b981';
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,2*Math.PI);
+    ctx.fill();
+  });
+  
+  ctx.fillStyle='#666';
+  ctx.font='10px sans-serif';
+  ctx.textAlign='center';
+  data.forEach(function(d,i){
+    var x=padLeft+((i/(data.length-1))*graphW);
+    ctx.fillText(d.date,x,h-20);
+  });
+  
+  ctx.font='11px sans-serif';
+  ctx.fillStyle='#0D6EFD';
+  ctx.fillRect(w-170,10,12,12);
+  ctx.fillStyle='#333';
+  ctx.textAlign='left';
+  ctx.fillText('Vendas',w-150,20);
+  
+  ctx.fillStyle='#10b981';
+  ctx.fillRect(w-170,28,12,12);
+  ctx.fillStyle='#333';
+  ctx.fillText('Caixa',w-150,38);
+}
+
+// Interceptar renderKPIs para também renderizar charts
+var _origRenderKPIs=typeof renderKPIs==='function'?renderKPIs:null;
+function renderKPIsWithCharts(){
+  if(_origRenderKPIs) _origRenderKPIs();
+  if(typeof renderCharts==='function') renderCharts();
+}
+
+// ═══════════════════════════════════════════════════════════════════
 function initApp(){
   try{
+    if(typeof checkAuthPersistence==='function') checkAuthPersistence();
     if(typeof initTheme==='function') initTheme();
     if(typeof tickClock==='function') tickClock();
     if(_clockInterval) clearInterval(_clockInterval);

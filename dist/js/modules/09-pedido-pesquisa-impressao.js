@@ -1875,7 +1875,7 @@ function togglePaymentFields(){
   var ddlLabel = document.getElementById('ddl-label');
   var ddlContainer = document.getElementById('ddl-container');
 
-  if(forma === 'À Vista' || forma === 'Boleto'){
+  if(forma === 'À Vista'){
     // Mostrar DDL, esconder parcelas
     if(ppLabel) ppLabel.style.display = 'none';
     if(ppSelect) ppSelect.style.display = 'none';

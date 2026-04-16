@@ -35,6 +35,8 @@ function doLogin(){
     var usr=lista.find(function(x){return x&&x.login&&x.login.toLowerCase()===u&&x.pw===p&&x.ativo;});
     if(usr){
       usuarioAtual=usr;
+      try{localStorage.setItem('henrique_auth_user',JSON.stringify(usr));localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}
+      try{localStorage.setItem('henrique_auth_user',JSON.stringify(usr));localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}
       var ls=document.getElementById('ls');
       if(ls) ls.style.display='none';
       var a=document.getElementById('app');
@@ -73,7 +75,7 @@ function doLogin(){
 function doLogout(){
   try{
     if(usuarioAtual&&typeof logH==='function') logH('Logout',usuarioAtual.nome+' saiu do sistema');
-    usuarioAtual=null;
+    try{localStorage.removeItem('henrique_auth_user');localStorage.removeItem('henrique_auth_time');}catch(e){}
     var app=document.getElementById('app');
     var ls=document.getElementById('ls');
     if(app) app.style.display='none';
@@ -86,6 +88,46 @@ function doLogout(){
     if(le) le.textContent='';
   }catch(e){ console.warn('doLogout',e); }
 }
+function checkAuthPersistence(){
+  try{
+    var authUser=localStorage.getItem('henrique_auth_user');
+    var authTime=localStorage.getItem('henrique_auth_time');
+    if(authUser&&authTime){
+      var lastTime=parseInt(authTime);
+      var nowTime=new Date().getTime();
+      var diffHours=(nowTime-lastTime)/(1000*60*60);
+      if(diffHours<1){
+        var usr=JSON.parse(authUser);
+        usuarioAtual=usr;
+        var ls=document.getElementById('ls');
+        var a=document.getElementById('app');
+        if(ls) ls.style.display='none';
+        if(a){ a.style.display='flex'; a.style.flexDirection='column'; }
+        var av=document.getElementById('tav');
+        if(av&&usr.nome) av.textContent=String(usr.nome).substring(0,2).toUpperCase();
+        var tnm=document.getElementById('tnm');
+        if(tnm) tnm.textContent=usr.nome||'';
+        if(typeof carregarDados==='function') carregarDados();
+        if(typeof renderMemos==='function') renderMemos();
+        if(typeof renderPedSide==='function') renderPedSide();
+        if(typeof renderFin==='function') renderFin();
+        if(typeof renderCx==='function') renderCx();
+        if(typeof renderHist==='function') renderHist();
+        if(typeof renderKPIs==='function') renderKPIs();
+        if(typeof atualizarBotaoAtraso==='function') atualizarBotaoAtraso();
+        if(typeof atualizarDataTopo==='function') atualizarDataTopo();
+      }else{doLogout();}
+    }
+  }catch(e){ console.warn('checkAuthPersistence',e); }
+}
+(function trackActivity(){
+  try{
+    var events=['click','keydown','mousemove','scroll'];
+    events.forEach(function(evt){
+      document.addEventListener(evt,function(){try{localStorage.setItem('henrique_auth_time',new Date().getTime());}catch(e){}},true);
+    });
+  }catch(e){ console.warn('trackActivity',e); }
+})();
 (function bindLoginKeys(){
   try{
     var lp=document.getElementById('lp');

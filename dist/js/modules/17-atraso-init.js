@@ -130,4 +130,7 @@ function initApp(){
     });
   }catch(e){ console.warn('initApp',e); }
 }
-document.addEventListener('DOMContentLoaded',initApp);
+document.addEventListener('DOMContentLoaded',function(){
+  if(typeof checkAuthPersistence==='function') checkAuthPersistence();
+  setTimeout(initApp,100);
+});

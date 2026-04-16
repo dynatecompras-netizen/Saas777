@@ -38,6 +38,7 @@ function renderKPIs(){
   // Atualizar kpi-cli (referenciado em alguns lugares)
   var kpiCli=document.getElementById('kpi-cli');
   if(kpiCli)kpiCli.textContent=k.totalCli;
+  if(typeof renderCharts==='function') renderCharts();
 }
 
 // ═══════════════════════════════════════════════════════════════
