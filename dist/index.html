@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"/>
@@ -263,24 +263,15 @@
     <label>Tipo de frete</label><select id="of"><option>CIF (remetente paga)</option><option>FOB (destinatário paga)</option><option>Terceiros</option><option>Sem frete</option><option>Correio</option><option>Entrega</option><option>Retirada</option></select>
     <label>Transportadora</label><input type="text" id="ot" placeholder="Nome da transportadora" oninput="toggleCarrierPhone()"/>
     <label id="ot-phone-label" style="display:none">Telefone da Transportadora</label><input type="text" id="ot-phone" placeholder="(11) 99999-9999" style="display:none"/>
-    <label>Prazo entrega</label><input type="text" id="opr" placeholder="Ex: 5 dias úteis"/>
-    <label>Obs. NF-e</label><textarea id="onfe" style="min-height:38px" placeholder="Obs. que constará na nota..."></textarea>
+    <label>Prazo entrega</label><input type="text" id="opr" placeholder="Ex: 5 dias ├║teis"/>
+    <label>Obs. NF-e</label><textarea id="onfe" style="min-height:38px" placeholder="Obs. que constar├í na nota..."></textarea>
   </div>
   <div class="mfooter"><button class="mbp" onclick="saveObs()">Confirmar</button><button class="mbs" onclick="closeM('m-obs')">Cancelar</button></div>
 </div></div>
 
-<div class="moverlay" id="m-edit-cli"><div class="mbox" style="width:380px"><button class="mclose" onclick="closeM('m-edit-cli')">×</button>
-  <div class="mtitle">🔍 Editar Cliente do Pedido</div>
-  <div style="margin-bottom:12px">
-    <input type="text" id="edit-cli-search" placeholder="Buscar por código ou nome..." style="width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;outline:none;background:var(--ibg);color:var(--tx);box-sizing:border-box" oninput="filtrarClientesEdit()"/>
-  </div>
-  <div id="edit-cli-results" style="max-height:220px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;background:var(--ibg)"></div>
-  <div class="mfooter"><button class="mbs" onclick="closeM('m-edit-cli')">Fechar</button></div>
-</div></div>
-
-<div class="moverlay" id="m-cli"><div class="mbox wide"><button class="mclose" onclick="closeM('m-cli')">×</button>
-  <div class="mtitle">👥 Selecionar Cliente (SHIFT+Y)</div>
-  <input type="text" id="cs" placeholder="Buscar por nome, código ou CNPJ..." style="width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;margin-bottom:8px;outline:none;background:var(--ibg);color:var(--tx)" oninput="filtCli()"/>
+<div class="moverlay" id="m-cli"><div class="mbox wide"><button class="mclose" onclick="closeM('m-cli')">├ù</button>
+  <div class="mtitle">­ƒæÑ Selecionar Cliente (SHIFT+Y)</div>
+  <input type="text" id="cs" placeholder="Buscar por nome, c├│digo ou CNPJ..." style="width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;margin-bottom:8px;outline:none;background:var(--ibg);color:var(--tx)" oninput="filtCli()"/>
   <div id="cl" style="max-height:210px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px"></div>
   <div style="margin-top:10px;display:flex;gap:8px"><button class="mbp" onclick="novoCli()">+ Novo Cliente</button><button class="mbs" onclick="closeM('m-cli')">Fechar</button></div>
 </div></div>
@@ -433,8 +424,8 @@
     <div class="piitem" title="Data e hora exata da criação do pedido — imutável">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <span class="pilabel">Criado em</span>
-      <span class="pivalue" id="pdata-criacao" style="font-size:10px">—</span>
-      <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#f87171;fill:none;stroke-width:2;margin-left:3px;flex-shrink:0" title="Imutável"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="pivalue" id="pdata-criacao" style="font-size:10px">ÔÇö</span>
+      <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#f87171;fill:none;stroke-width:2;margin-left:3px;flex-shrink:0" title="Imut├ível"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     </div>
     <!-- Data de Entrega (editável) -->
     <div class="piitem" style="cursor:pointer" onclick="initObsModal();openM('m-obs')" title="Clique para alterar a data de entrega">
@@ -1010,7 +1001,122 @@
     <script src="js/modules/15-modal-entrega.js"></script>
     <script src="js/modules/16-api-cnpj-cep.js"></script>
     <script src="js/modules/17-atraso-init.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      // Initialize Supabase
+      const supabaseUrl = 'https://rlltuoklldbhenxwjtkf.supabase.co';
+      const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsbHR1b2tsbGRiaGVueHdqdGtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MDUwOTUsImV4cCI6MjA5MTM4MTA5NX0.1n_5sa3NudHWC97pAlC44z3b7OW-3ZcPh_leS7nTA7Y';
+      const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+      
+      // Function to sync data from Supabase to local DB
+      async function syncFromSupabase() {
+        try {
+          // Load products from Supabase
+          const { data: produtos, error: prodError } = await supabase
+            .from('produtos')
+            .select('*');
+          
+          if (!prodError && produtos) {
+            DB.prod = produtos.map(p => ({
+              cod: String(p.id),
+              desc: p.nome,
+              vista: p.preco ? 'R$ ' + p.preco.toFixed(2).replace('.', ',') : '',
+              ncm: p.ncm || '',
+              codCli: '',
+              cfop: '',
+              un: 'UN',
+              estq: '0,000',
+              marca: '',
+              prazo: '',
+              custo: '',
+              grupo: ''
+            }));
+          }
+          
+          // Load clients from Supabase
+          const { data: clientes, error: cliError } = await supabase
+            .from('clientes')
+            .select('*');
+            
+          if (!cliError && clientes) {
+            DB.cli = clientes.map(c => ({
+              cod: c.id,
+              nome: c.nome,
+              cnpj: '',
+              email: c.email || '',
+              tel: c.telefone || '',
+              end: '',
+              cidade: '',
+              estado: '',
+              cep: '',
+              regime: '',
+              limite: '0,00'
+            }));
+          }
+          
+          // Load orders from Supabase
+          const { data: pedidos, error: pedError } = await supabase
+            .from('pedidos')
+            .select('*');
+            
+          if (!pedError && pedidos) {
+            DB.ped = pedidos.map(p => ({
+              num: p.id,
+              data: new Date().toLocaleDateString('pt-BR'),
+              hora: new Date().toLocaleTimeString('pt-BR'),
+              cli: clientes.find(c => c.id === p.clienteId)?.nome || 'Cliente n├úo encontrado',
+              resp: 'Usu├írio',
+              itens: p.itens || 0,
+              tot: p.total || 0,
+              status: p.status || 'Pendente',
+              dataEntrega: '',
+              criadoEm: new Date().toISOString().split('T')[0],
+              itensData: p.itensData || []
+            }));
+          }
+          
+          console.log('Dados sincronizados do Supabase');
+        } catch (error) {
+          console.error('Erro ao sincronizar dados:', error);
+        }
+      }
+      
+      // Call sync when page loads
+      window.addEventListener('load', function() {
+        // Wait a bit for other scripts to load
+        setTimeout(syncFromSupabase, 1000);
+      });
+    </script>
 <div id="toast"></div>
+<div class="mov" id="m-entrega">
+  <div class="mbox" style="width:360px">
+    <button class="mclose" onclick="closeM('m-entrega')">├ù</button>
+    <div class="mtitle">­ƒôà Data de Entrega</div>
+    <div style="margin-bottom:12px;font-size:11px;color:var(--mt)">
+      Pedido criado em: <strong id="m-entrega-criacao" style="color:var(--tx)">ÔÇö</strong>
+    </div>
+    <div class="mgrid">
+      <label>Nova data de entrega</label>
+      <div style="position:relative">
+        <input type="text" id="m-entrega-data" placeholder="dd/mm/aaaa" readonly style="cursor:pointer;width:100%;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none"/>
+        <div id="cal-pop-m-entrega-data" class="cal-popup"></div>
+      </div>
+      <label>Prazo</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(5)">5 dias ├║teis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(7)">7 dias ├║teis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(10)">10 dias ├║teis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(15)">15 dias ├║teis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(30)">30 dias</button>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbp" onclick="confirmarEntrega()">Ô£à Confirmar</button>
+      <button class="mbs" onclick="closeM('m-entrega')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <div class="moverlay" id="m-atraso">
   <div class="mbox xw" style="width:660px">
     <button class="mclose" onclick="closeM('m-atraso')">×</button>
