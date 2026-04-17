@@ -1154,7 +1154,41 @@ function renderCx(){
 var editUserLogin=null;
 function isAdmin(){return usuarioAtual&&usuarioAtual.perfil==='Administrador';}
 var PAGES=['dash','pedido','clientes','produtos','relatorio','pendencias','financeiro','caixa','nf','historico','usuarios','busca','impressao'];
-function showPg(p){
+function normalizeRoute(route){
+  if(!route) return '';
+  route=route.toString();
+  if(route.indexOf('#/')===0) route=route.slice(2);
+  if(route.indexOf('#')===0) route=route.slice(1);
+  if(route.indexOf('/')===0) route=route.slice(1);
+  route=route.split(/[?#]/)[0];
+  return route;
+}
+function getRoutePage(){
+  var hash=window.location.hash;
+  if(hash){
+    var route=normalizeRoute(hash);
+    if(route) return route;
+  }
+  var pathname=window.location.pathname||'';
+  var parts=pathname.split('/').filter(function(v){return v!=='';});
+  if(parts.length===0) return '';
+  var last=parts[parts.length-1];
+  if(last==='index.html'&&parts.length>1) last=parts[parts.length-2];
+  return normalizeRoute(last);
+}
+function setRoutePage(page, replace){
+  if(!page) page='dash';
+  var target='#/'+page;
+  if(window.location.hash===target) return;
+  if(replace && window.history && window.history.replaceState){
+    window.history.replaceState(null,'',target);
+  } else if(window.history && window.history.pushState){
+    window.history.pushState(null,'',target);
+  } else {
+    window.location.hash=target;
+  }
+}
+function showPg(p, skipRouteUpdate){
   try{
     PAGES.forEach(function(id){var el=document.getElementById('pg-'+id);if(el)el.style.display=id===p?'':'none';});
     if(p==='pedido'&&typeof refSel==='function') refSel();
@@ -1185,8 +1219,17 @@ function showPg(p){
         calInit('bf-ped-d2','bf-ped-d1');
       }
     }
+    if(!skipRouteUpdate) setRoutePage(p);
   }catch(e){ console.warn('showPg',e); }
 }
+window.addEventListener('hashchange',function(){
+  var route=getRoutePage();
+  if(route && PAGES.indexOf(route)>-1) showPg(route,true);
+});
+window.addEventListener('popstate',function(){
+  var route=getRoutePage();
+  if(route && PAGES.indexOf(route)>-1) showPg(route,true);
+});
 function renderUsuarios(){
   var tbody=document.getElementById('body-usuarios');if(!tbody)return;
   tbody.innerHTML=USERS.map(function(u){
@@ -3107,6 +3150,13 @@ function initApp(){
         if(tm) tm.classList.remove('op');
       }
     });
+    var route=getRoutePage();
+    if(route && PAGES.indexOf(route)>-1){
+      showPg(route,true);
+    } else {
+      showPg('dash',true);
+      setRoutePage('dash',true);
+    }
   }catch(e){ console.warn('initApp',e); }
 }
 document.addEventListener('DOMContentLoaded',initApp);
